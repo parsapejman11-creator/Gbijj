@@ -190,15 +190,15 @@
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              ورود دانش‌آموزان از اکسل
+              ورود دانش‌آموزان از اکسل (خودکار و انتخاب دستی ستون)
             </span>
-            <button id="btn-download-sample-excel" type="button" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+            <button id="btn-download-sample-excel" type="button" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline shrink-0">
               دانلود فایل نمونه
             </button>
           </div>
 
           <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) یا خروجی کارنامه/لیست سیدا را انتخاب کنید تا اسامی استخراج و برای تأیید نمایش داده شوند.
+            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) یا خروجی سیدا را انتخاب کنید. در پنجره پیش‌نمایش می‌توانید ستون دلخواه را هم دستی انتخاب کنید تا هیچ اسمی جا نماند.
           </p>
 
           <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -219,6 +219,38 @@
         </div>
 
         <div id="manage-student-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+      </div>
+
+      <!-- بخش جدید: پشتیبان‌گیری و انتقال اطلاعات (گوشی و لپ‌تاپ) -->
+      <div class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/70 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
+            <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+            </svg>
+            پشتیبان‌گیری و انتقال بین گوشی و لپ‌تاپ
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+            از تمام کلاس‌ها، دانش‌آموزان و سوابق حضور و غیاب نسخه پشتیبان بگیرید و در دستگاه دیگر بازیابی کنید.
+          </p>
+        </div>
+
+        <input id="backup-file-input" type="file" accept=".json" class="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btn-export-backup" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-indigo-500/10 hover:bg-indigo-500/20 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>دانلود فایل پشتیبان</span>
+          </button>
+
+          <button id="btn-import-backup" type="button" class="w-full py-2.5 px-4 rounded-2xl bg-amber-500/10 hover:bg-amber-500/20 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>بازیابی فایل پشتیبان</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -259,9 +291,9 @@
     </div>
   </nav>
 
-  <!-- مودال پیش‌نمایش و تأیید اسامی اکسل -->
+  <!-- مودال پیش‌نمایش و انتخاب ستون اکسل -->
   <div id="excel-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-3.5 max-h-[85vh] flex flex-col">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-3 max-h-[88vh] flex flex-col">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900 dark:text-white">تأیید اسامی استخراج‌شده</h3>
@@ -274,6 +306,12 @@
         </button>
       </div>
 
+      <!-- انتخاب دستی ستون اکسل -->
+      <div class="space-y-1">
+        <label for="excel-col-select" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400">منبع استخراج (در صورت جا افتادن اسم، ستون را دستی انتخاب کنید):</label>
+        <select id="excel-col-select" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+      </div>
+
       <div id="excel-preview-list" class="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-sm flex-1 pr-1 border border-slate-200/70 dark:border-slate-800 rounded-2xl px-3"></div>
 
       <div class="flex gap-2 pt-1">
@@ -282,6 +320,29 @@
         </button>
         <button id="excel-preview-confirm" type="button" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition">
           افزودن اسامی تیک‌خورده به کلاس
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ثبت یادداشت برای دانش‌آموز -->
+  <div id="note-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 id="note-modal-title" class="text-sm font-extrabold text-slate-900 dark:text-white">ثبت یادداشت</h3>
+        <button id="note-modal-close" type="button" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <input id="note-modal-input" type="text" placeholder="مثلاً: تأخیر سرویس، تماس با ولی گرفته شد..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <div class="flex gap-2">
+        <button id="note-modal-clear" type="button" class="px-3.5 py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-bold">
+          حذف یادداشت
+        </button>
+        <button id="note-modal-save" type="button" class="flex-1 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold transition">
+          ذخیره یادداشت
         </button>
       </div>
     </div>
@@ -370,10 +431,13 @@
     let historyRecords = [];
     let currentClassId = '';
     let currentStatuses = {};
+    let currentNotes = {}; // { studentId: 'یادداشت' }
     let activeModalRecord = null;
+    let activeNoteStudentId = null;
     let deleteClassConfirmStep = false;
     let clearStudentsConfirmStep = false;
     let pendingExcelCandidates = [];
+    let lastUploadedAllRows = []; // ذخیره کل سطرهای فایل اکسل برای انتخاب دستی ستون
 
     // =========================================================================
     // توابع کمکی تاریخ شمسی، حافظه، Toast و کلیپ‌بورد
@@ -463,7 +527,7 @@
     }
 
     // =========================================================================
-    // استخراج دقیق نام دانش‌آموزان از تمام فرمت‌های اکسل و کارنامه سیدا
+    // استخراج اکسل (خودکار + انتخاب دستی ستون بدون جا انداختن)
     // =========================================================================
     function normalizeText(str) {
       return String(str || '')
@@ -473,6 +537,16 @@
         .replace(/[\r\n\t]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    }
+
+    function colIndexToLetter(index) {
+      let letter = '';
+      let n = index;
+      while (n >= 0) {
+        letter = String.fromCharCode((n % 26) + 65) + letter;
+        n = Math.floor(n / 26) - 1;
+      }
+      return letter;
     }
 
     function isNonStudentText(rawText) {
@@ -500,7 +574,6 @@
       return blocked.some((w) => text === w || text.includes(w));
     }
 
-    // استخراج زوج‌های «نام : ...» و «نام خانوادگی : ...» در کارنامه‌های انفرادی سیدا
     function extractSidaKeyValuePairs(rows) {
       const pairs = [];
       let pendingFirstName = '';
@@ -510,11 +583,23 @@
         const row = rows[r] || [];
         for (let c = 0; c < row.length; c++) {
           const cellRaw = normalizeText(row[c]);
+          if (!cellRaw) continue;
           const label = cellRaw.replace(/[:：]/g, '').trim();
 
-          // حالت ۱: برچسب و مقدار در دو سلول مجاور باشند (مثلاً سلول C نوشته «نام :» و سلول D یا E نوشته «محسن»)
+          // حالت نام و نام خانوادگی یکجا در کارنامه
+          if (label === 'نام و نام خانوادگی' || label === 'نام و نام‌خانوادگی') {
+            for (let offset = 1; offset <= 10; offset++) {
+              const val = normalizeText(row[c + offset]);
+              if (val && !val.includes(':') && !isNonStudentText(val)) {
+                pairs.push(val);
+                break;
+              }
+            }
+            continue;
+          }
+
           if (label === 'نام' || label === 'نام دانش آموز' || label === 'نام دانش‌آموز') {
-            for (let offset = 1; offset <= 4; offset++) {
+            for (let offset = 1; offset <= 10; offset++) {
               const val = normalizeText(row[c + offset]);
               if (val && !val.includes(':') && !isNonStudentText(val + ' تست')) {
                 pendingFirstName = val;
@@ -522,7 +607,7 @@
               }
             }
           } else if (label === 'نام خانوادگی' || label === 'نام‌خانوادگی' || label === 'فامیل') {
-            for (let offset = 1; offset <= 4; offset++) {
+            for (let offset = 1; offset <= 10; offset++) {
               const val = normalizeText(row[c + offset]);
               if (val && !val.includes(':') && !isNonStudentText(val + ' تست')) {
                 pendingLastName = val;
@@ -531,7 +616,6 @@
             }
           }
 
-          // حالت ۲: برچسب و مقدار داخل یک سلول باشند (مثلاً «نام : محسن»)
           if (cellRaw.startsWith('نام :') || cellRaw.startsWith('نام:')) {
             const val = normalizeText(cellRaw.replace(/^نام\s*[:：]/, ''));
             if (val && !isNonStudentText(val + ' تست')) pendingFirstName = val;
@@ -553,10 +637,9 @@
       return pairs;
     }
 
-    function extractNamesFromRows(rows) {
+    function extractNamesAuto(rows) {
       if (!rows || rows.length === 0) return [];
 
-      // گام ۱: بررسی سرستون جدول («نام و نام خانوادگی» یا «نام» + «نام خانوادگی»)
       let headerRowIndex = -1;
       let fullNameCol = -1;
       let firstNameCol = -1;
@@ -608,11 +691,9 @@
         if (results.length > 0) return results;
       }
 
-      // گام ۲: استخراج از فرمت کارنامه‌های سیدا («نام : ...» و «نام خانوادگی : ...»)
       const kvPairs = extractSidaKeyValuePairs(rows);
       if (kvPairs.length > 0) return kvPairs;
 
-      // گام ۳: اگر جدول بدون سرستون بود، پرتراکم‌ترین ستون متنی را برمی‌داریم
       let maxCols = 0;
       rows.forEach((r) => { if (r && r.length > maxCols) maxCols = r.length; });
 
@@ -633,6 +714,17 @@
       return bestColNames;
     }
 
+    function extractNamesFromSpecificColumn(rows, colIdx) {
+      const names = [];
+      for (let r = 0; r < rows.length; r++) {
+        const val = normalizeText(rows[r]?.[colIdx]);
+        if (val && !isNonStudentText(val)) {
+          names.push(val);
+        }
+      }
+      return names;
+    }
+
     function parseCsvTextToRows(text) {
       const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
       return lines.map((line) => {
@@ -641,13 +733,36 @@
       });
     }
 
-    function openExcelPreviewModal(cls, names) {
-      if (!names || names.length === 0) {
-        showToast('⚠️ نام دانش‌آموزی در این فایل پیدا نشد');
-        return;
+    function populateExcelColSelector(rows) {
+      const select = document.getElementById('excel-col-select');
+      let maxCols = 0;
+      rows.forEach((r) => { if (r && r.length > maxCols) maxCols = r.length; });
+
+      let optionsHtml = `<option value="auto">✨ تشخیص خودکار هوشمند</option>`;
+
+      for (let c = 0; c < maxCols; c++) {
+        // پیدا کردن یک نمونه متن غیرعددی در این ستون برای راهنمایی کاربر
+        let sample = '';
+        let count = 0;
+        for (let r = 0; r < rows.length; r++) {
+          const val = normalizeText(rows[r]?.[c]);
+          if (val && !isNonStudentText(val)) {
+            if (!sample) sample = val;
+            count++;
+          }
+        }
+        if (count > 0) {
+          const letter = colIndexToLetter(c);
+          optionsHtml += `<option value="col_${c}">ستون ${letter} (${count} مورد — مثلاً: ${sample})</option>`;
+        }
       }
 
-      const existingNames = new Set(cls.students.map((s) => normalizeText(s.name)));
+      select.innerHTML = optionsHtml;
+    }
+
+    function renderExcelPreviewCandidates(names) {
+      const cls = getCurrentClass();
+      const existingNames = new Set((cls?.students || []).map((s) => normalizeText(s.name)));
       const uniqueNewNames = [];
       const seenInFile = new Set();
 
@@ -669,6 +784,11 @@
         `${uniqueNewNames.length} مورد پیدا شد (${newCount} دانش‌آموز جدید)`;
 
       const listEl = document.getElementById('excel-preview-list');
+      if (uniqueNewNames.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">موردی در این حالت پیدا نشد. ستون دیگری را از منوی بالا امتحان کنید.</p>`;
+        return;
+      }
+
       listEl.innerHTML = uniqueNewNames
         .map(
           (item, idx) => `
@@ -681,6 +801,13 @@
           </label>`
         )
         .join('');
+    }
+
+    function openExcelPreviewModalWithRows(rows) {
+      lastUploadedAllRows = rows;
+      populateExcelColSelector(rows);
+      const autoNames = extractNamesAuto(rows);
+      renderExcelPreviewCandidates(autoNames);
 
       const modal = document.getElementById('excel-preview-modal');
       modal.classList.remove('hidden');
@@ -698,6 +825,7 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       pendingExcelCandidates = [];
+      lastUploadedAllRows = [];
     }
 
     function confirmExcelCandidates() {
@@ -751,8 +879,7 @@
         reader.onload = function (e) {
           try {
             const rows = parseCsvTextToRows(e.target.result);
-            const names = extractNamesFromRows(rows);
-            openExcelPreviewModal(cls, names);
+            openExcelPreviewModalWithRows(rows);
           } catch {
             showToast('⚠️ خطا در خواندن فایل CSV');
           }
@@ -771,17 +898,15 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          let allNames = [];
+          let allRows = [];
 
-          // بررسی همه شیت‌های فایل اکسل
           workbook.SheetNames.forEach((sheetName) => {
             const worksheet = workbook.Sheets[sheetName];
             const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-            const names = extractNamesFromRows(rows);
-            allNames = allNames.concat(names);
+            allRows = allRows.concat(rows);
           });
 
-          openExcelPreviewModal(cls, allNames);
+          openExcelPreviewModalWithRows(allRows);
         } catch (err) {
           console.error(err);
           showToast('⚠️ خطا در خواندن فایل اکسل');
@@ -825,7 +950,58 @@
     }
 
     // =========================================================================
-    // رندر بخش حضور و غیاب
+    // پشتیبان‌گیری و بازیابی (Backup & Restore)
+    // =========================================================================
+    function exportBackupJson() {
+      const payload = {
+        app: 'school-attendance',
+        exportedAt: new Date().toISOString(),
+        classes,
+        historyRecords,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.download = `school-attendance-backup-${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📥 فایل پشتیبان دانلود شد');
+    }
+
+    function importBackupJson(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || !Array.isArray(parsed.classes) || parsed.classes.length === 0) {
+            showToast('⚠️ فایل پشتیبان معتبر نیست');
+            return;
+          }
+          classes = parsed.classes;
+          historyRecords = Array.isArray(parsed.historyRecords) ? parsed.historyRecords : [];
+          currentClassId = classes[0].id;
+          saveClassesToStorage();
+          saveHistoryToStorage();
+          resetStatusesForCurrentClass();
+          renderClassSelectors();
+          renderStudentList();
+          renderManageStudents();
+          renderHistory();
+          showToast(`✅ اطلاعات بازیابی شد (${classes.length} کلاس و ${historyRecords.length} سابقه)`);
+        } catch {
+          showToast('⚠️ خطا در خواندن فایل پشتیبان');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    // =========================================================================
+    // رندر بخش حضور و غیاب و یادداشت دانش‌آموز
     // =========================================================================
     function getCurrentClass() {
       return classes.find((c) => c.id === currentClassId) || classes[0];
@@ -834,6 +1010,7 @@
     function resetStatusesForCurrentClass() {
       const cls = getCurrentClass();
       currentStatuses = {};
+      currentNotes = {};
       if (cls) {
         cls.students.forEach((st) => {
           currentStatuses[st.id] = 'present';
@@ -891,6 +1068,7 @@
       container.innerHTML = cls.students
         .map((st, idx) => {
           const status = currentStatuses[st.id] || 'present';
+          const note = currentNotes[st.id] || '';
           const btns = ['present', 'absent', 'late', 'excused']
             .map((key) => {
               const meta = STATUS_META[key];
@@ -907,11 +1085,21 @@
 
           return `
             <div class="rounded-2xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/70 dark:border-slate-800 p-3 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-extrabold flex items-center justify-center shrink-0">
-                  ${idx + 1}
-                </span>
-                <span class="text-sm font-bold text-slate-800 dark:text-slate-100">${st.name}</span>
+              <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-extrabold flex items-center justify-center shrink-0">
+                    ${idx + 1}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${st.name}</div>
+                    ${note ? `<div class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400 truncate mt-0.5">📝 ${note}</div>` : ''}
+                  </div>
+                </div>
+                <button type="button" onclick="openNoteModal('${st.id}')" title="افزودن یادداشت" class="p-1.5 rounded-xl shrink-0 transition ${note ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-indigo-600'}">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                  </svg>
+                </button>
               </div>
               <div class="flex items-center gap-1.5 sm:w-64 shrink-0">
                 ${btns}
@@ -928,6 +1116,27 @@
       renderStudentList();
     };
 
+    window.openNoteModal = function (studentId) {
+      const cls = getCurrentClass();
+      const st = cls?.students.find((s) => s.id === studentId);
+      if (!st) return;
+      activeNoteStudentId = studentId;
+      document.getElementById('note-modal-title').textContent = `یادداشت برای ${st.name}`;
+      const input = document.getElementById('note-modal-input');
+      input.value = currentNotes[studentId] || '';
+      const modal = document.getElementById('note-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => input.focus(), 50);
+    };
+
+    function closeNoteModal() {
+      const modal = document.getElementById('note-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeNoteStudentId = null;
+    }
+
     // =========================================================================
     // تولید متن گزارش سروش‌پلاس و خروجی اکسل (CSV)
     // =========================================================================
@@ -936,6 +1145,8 @@
       const lates = record.entries.filter((e) => e.status === 'late');
       const excused = record.entries.filter((e) => e.status === 'excused');
       const presentCount = record.entries.filter((e) => e.status === 'present').length;
+
+      const formatLine = (item, i) => `${i + 1}. ${item.name}${item.note ? ` (${item.note})` : ''}`;
 
       const lines = [
         `📋 گزارش حضور و غیاب کلاس ${record.className}`,
@@ -947,7 +1158,7 @@
 
       if (absents.length > 0) {
         lines.push(`🔴 غایبین (${absents.length} نفر):`);
-        absents.forEach((a, i) => lines.push(`${i + 1}. ${a.name}`));
+        absents.forEach((a, i) => lines.push(formatLine(a, i)));
         lines.push('');
       } else {
         lines.push('✅ غایب: ندارد');
@@ -955,13 +1166,13 @@
 
       if (lates.length > 0) {
         lines.push(`🟠 تأخیری‌ها (${lates.length} نفر):`);
-        lates.forEach((l, i) => lines.push(`${i + 1}. ${l.name}`));
+        lates.forEach((l, i) => lines.push(formatLine(l, i)));
         lines.push('');
       }
 
       if (excused.length > 0) {
         lines.push(`🔵 غیبت موجه (${excused.length} نفر):`);
-        excused.forEach((ex, i) => lines.push(`${i + 1}. ${ex.name}`));
+        excused.forEach((ex, i) => lines.push(formatLine(ex, i)));
       }
 
       return lines.join('\n').trim();
@@ -975,6 +1186,7 @@
         id: st.id,
         name: st.name,
         status: currentStatuses[st.id] || 'present',
+        note: currentNotes[st.id] || '',
       }));
 
       return {
@@ -995,7 +1207,7 @@
         return;
       }
 
-      const headers = ['ردیف', 'نام و نام خانوادگی', 'کلاس', 'تاریخ', 'زنگ', 'وضعیت'];
+      const headers = ['ردیف', 'نام و نام خانوادگی', 'کلاس', 'تاریخ', 'زنگ', 'وضعیت', 'توضیحات'];
       const rows = rec.entries.map((e, i) => [
         i + 1,
         `"${e.name.replace(/"/g, '""')}"`,
@@ -1003,6 +1215,7 @@
         `"${rec.dateFa}"`,
         `"${rec.period}"`,
         `"${STATUS_META[e.status]?.label || 'حاضر'}"`,
+        `"${(e.note || '').replace(/"/g, '""')}"`,
       ]);
 
       const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
@@ -1052,6 +1265,7 @@
       if (!cls) return;
       cls.students = cls.students.filter((s) => s.id !== studentId);
       delete currentStatuses[studentId];
+      delete currentNotes[studentId];
       saveClassesToStorage();
       renderClassSelectors();
       renderManageStudents();
@@ -1132,9 +1346,12 @@
             excused: 'bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300',
           };
           return `
-            <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0">
-              <span class="font-medium text-slate-700 dark:text-slate-200">${i + 1}. ${e.name}</span>
-              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${badgeColors[e.status] || ''}">
+            <div class="flex items-center justify-between py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 gap-2">
+              <div class="min-w-0">
+                <div class="font-medium text-slate-700 dark:text-slate-200">${i + 1}. ${e.name}</div>
+                ${e.note ? `<div class="text-[11px] text-indigo-600 dark:text-indigo-400">📝 ${e.note}</div>` : ''}
+              </div>
+              <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold shrink-0 ${badgeColors[e.status] || ''}">
                 ${STATUS_META[e.status]?.label || 'حاضر'}
               </span>
             </div>`;
@@ -1264,7 +1481,7 @@
         showToast(`✅ «${name}» به کلاس اضافه شد`);
       });
 
-      // رویدادهای مربوط به ورودی اکسل و مودال پیش‌نمایش
+      // رویدادهای اکسل و انتخاب دستی ستون
       const excelInput = document.getElementById('excel-file-input');
       document.getElementById('btn-import-excel').addEventListener('click', () => {
         excelInput.value = '';
@@ -1276,11 +1493,53 @@
         if (file) handleExcelUpload(file);
       });
 
+      document.getElementById('excel-col-select').addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val === 'auto') {
+          renderExcelPreviewCandidates(extractNamesAuto(lastUploadedAllRows));
+        } else if (val.startsWith('col_')) {
+          const colIdx = Number(val.replace('col_', ''));
+          renderExcelPreviewCandidates(extractNamesFromSpecificColumn(lastUploadedAllRows, colIdx));
+        }
+      });
+
       document.getElementById('excel-preview-close').addEventListener('click', closeExcelPreviewModal);
       document.getElementById('excel-preview-cancel').addEventListener('click', closeExcelPreviewModal);
       document.getElementById('excel-preview-confirm').addEventListener('click', confirmExcelCandidates);
-
       document.getElementById('btn-download-sample-excel').addEventListener('click', downloadSampleExcel);
+
+      // رویدادهای پشتیبان‌گیری و بازیابی
+      document.getElementById('btn-export-backup').addEventListener('click', exportBackupJson);
+      const backupInput = document.getElementById('backup-file-input');
+      document.getElementById('btn-import-backup').addEventListener('click', () => {
+        backupInput.value = '';
+        backupInput.click();
+      });
+      backupInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) importBackupJson(file);
+      });
+
+      // رویدادهای مودال یادداشت
+      document.getElementById('note-modal-close').addEventListener('click', closeNoteModal);
+      document.getElementById('note-modal-clear').addEventListener('click', () => {
+        if (activeNoteStudentId) {
+          delete currentNotes[activeNoteStudentId];
+          renderStudentList();
+          showToast('🗑 یادداشت حذف شد');
+        }
+        closeNoteModal();
+      });
+      document.getElementById('note-modal-save').addEventListener('click', () => {
+        if (activeNoteStudentId) {
+          const val = document.getElementById('note-modal-input').value.trim();
+          if (val) currentNotes[activeNoteStudentId] = val;
+          else delete currentNotes[activeNoteStudentId];
+          renderStudentList();
+          showToast('📝 یادداشت ذخیره شد');
+        }
+        closeNoteModal();
+      });
 
       // پاک کردن یکجای دانش‌آموزان کلاس فعلی
       document.getElementById('btn-clear-students').addEventListener('click', () => {
@@ -1294,6 +1553,7 @@
         }
         cls.students = [];
         currentStatuses = {};
+        currentNotes = {};
         saveClassesToStorage();
         renderClassSelectors();
         renderStudentList();
