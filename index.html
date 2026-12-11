@@ -12,8 +12,9 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- کتابخانه خواندن و ساخت فایل اکسل (SheetJS) -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+  <!-- بارگذاری کتابخانه اکسل از سرورهای جایگزین سازگار با اینترنت ایران -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" onerror="this.onerror=null;this.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';"></script>
 
   <script>
     tailwind.config = {
@@ -81,7 +82,6 @@
 
     <!-- ==================== تب ۱: ثبت حضور و غیاب ==================== -->
     <section id="tab-attendance" class="space-y-4">
-      <!-- کارت انتخاب کلاس و زنگ -->
       <div class="rounded-3xl bg-white/80 dark:bg-slate-900/75 backdrop-blur-md border border-slate-200/70 dark:border-slate-800 p-4 shadow-sm">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -178,7 +178,7 @@
 
         <select id="manage-class-select" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
 
-        <!-- بخش جدید: ورود گروهی از فایل اکسل -->
+        <!-- ورود گروهی از فایل اکسل -->
         <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
@@ -401,7 +401,7 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100', 'translate-y-0');
         el.classList.add('opacity-0', 'translate-y-[-10px]');
-      }, 3000);
+      }, 3400);
     }
 
     function copyTextToClipboard(text) {
@@ -428,22 +428,20 @@
     }
 
     // =========================================================================
-    // پردازش و خواندن فایل اکسل دانش‌آموزان (جدید)
+    // پردازش و خواندن فایل اکسل و CSV دانش‌آموزان
     // =========================================================================
     function normalizeText(str) {
       return String(str || '')
+        .replace(/\uFEFF/g, '')
         .replace(/ي/g, 'ی')
         .replace(/ك/g, 'ک')
         .replace(/\s+/g, ' ')
         .trim();
     }
 
-    function parseNamesFromWorksheet(worksheet) {
-      // تبدیل شیت اکسل به آرایه دو بعدی (سطر و ستون)
-      const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+    function extractNamesFromRows(rows) {
       if (!rows || rows.length === 0) return [];
 
-      // یافتن سطر سرستون (در ۵ سطر اول جستجو می‌کنیم)
       let headerRowIndex = -1;
       let fullNameCol = -1;
       let firstNameCol = -1;
@@ -474,7 +472,6 @@
       const extractedNames = [];
 
       if (headerRowIndex !== -1) {
-        // خواندن از سطر بعد از سرستون
         for (let r = headerRowIndex + 1; r < rows.length; r++) {
           const row = rows[r];
           if (!row) continue;
@@ -491,13 +488,11 @@
           }
         }
       } else {
-        // اگر سرستون نداشت: اولین ستونی که متن غیرعددی دارد را می‌خوانیم
         for (let r = 0; r < rows.length; r++) {
           const row = rows[r];
           if (!row) continue;
           for (let c = 0; c < row.length; c++) {
             const val = normalizeText(row[c]);
-            // رد کردن اعداد (مثل شماره ردیف یا کد ملی) و سلول‌های خالی
             if (val && isNaN(Number(val.replace(/[-/]/g, ''))) && val.length >= 3) {
               extractedNames.push(val);
               break;
@@ -509,16 +504,74 @@
       return extractedNames;
     }
 
-    function handleExcelUpload(file) {
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showToast('⚠️ کتابخانه اکسل بارگذاری نشده؛ اتصال اینترنت را بررسی کنید');
+    function parseCsvTextToRows(text) {
+      const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
+      return lines.map((line) => {
+        const delimiter = line.includes(';') && !line.includes(',') ? ';' : ',';
+        return line.split(delimiter).map((cell) => cell.replace(/^"|"$/g, '').trim());
+      });
+    }
+
+    function addExtractedNamesToClass(cls, names) {
+      if (!names || names.length === 0) {
+        showToast('⚠️ نامی در فایل پیدا نشد!');
         return;
       }
 
+      const existingNames = new Set(cls.students.map((s) => normalizeText(s.name)));
+      let addedCount = 0;
+
+      names.forEach((rawName, idx) => {
+        const cleanName = normalizeText(rawName);
+        if (cleanName && !existingNames.has(cleanName)) {
+          const newId = 'st_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000);
+          cls.students.push({ id: newId, name: cleanName });
+          currentStatuses[newId] = 'present';
+          existingNames.add(cleanName);
+          addedCount++;
+        }
+      });
+
+      if (addedCount > 0) {
+        saveClassesToStorage();
+        renderClassSelectors();
+        renderStudentList();
+        renderManageStudents();
+        showToast(`✅ ${addedCount} دانش‌آموز با موفقیت اضافه شد`);
+      } else {
+        showToast('ℹ️ همه اسامی این فایل از قبل در کلاس وجود دارند');
+      }
+    }
+
+    function handleExcelUpload(file) {
+      if (!file) return;
       const cls = getCurrentClass();
       if (!cls) {
         showToast('⚠️ ابتدا یک کلاس انتخاب کنید');
+        return;
+      }
+
+      const isCsv = file.name.toLowerCase().endsWith('.csv');
+
+      // فایل CSV کاملاً آفلاین و بدون نیاز به کتابخانه خارجی خوانده می‌شود
+      if (isCsv) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const rows = parseCsvTextToRows(e.target.result);
+            const names = extractNamesFromRows(rows);
+            addExtractedNamesToClass(cls, names);
+          } catch {
+            showToast('⚠️ خطا در خواندن فایل CSV');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+        return;
+      }
+
+      // برای فایل‌های xlsx و xls از کتابخانه XLSX استفاده می‌کنیم
+      if (typeof XLSX === 'undefined') {
+        showToast('⚠️ فایل را در اکسل با فرمت CSV ذخیره کنید یا صفحه را Refresh نمایید');
         return;
       }
 
@@ -529,36 +582,9 @@
           const workbook = XLSX.read(data, { type: 'array' });
           const firstSheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[firstSheetName];
-
-          const names = parseNamesFromWorksheet(worksheet);
-          if (names.length === 0) {
-            showToast('⚠️ نامی در فایل اکسل پیدا نشد!');
-            return;
-          }
-
-          const existingNames = new Set(cls.students.map((s) => normalizeText(s.name)));
-          let addedCount = 0;
-
-          names.forEach((rawName, idx) => {
-            const cleanName = normalizeText(rawName);
-            if (cleanName && !existingNames.has(cleanName)) {
-              const newId = 'st_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000);
-              cls.students.push({ id: newId, name: cleanName });
-              currentStatuses[newId] = 'present';
-              existingNames.add(cleanName);
-              addedCount++;
-            }
-          });
-
-          if (addedCount > 0) {
-            saveClassesToStorage();
-            renderClassSelectors();
-            renderStudentList();
-            renderManageStudents();
-            showToast(`✅ ${addedCount} دانش‌آموز از اکسل اضافه شد`);
-          } else {
-            showToast('ℹ️ همه اسامی این فایل از قبل در کلاس وجود دارند');
-          }
+          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+          const names = extractNamesFromRows(rows);
+          addExtractedNamesToClass(cls, names);
         } catch (err) {
           console.error(err);
           showToast('⚠️ خطا در خواندن فایل اکسل');
@@ -568,21 +594,38 @@
     }
 
     function downloadSampleExcel() {
-      if (typeof XLSX === 'undefined') {
-        showToast('⚠️ اتصال اینترنت برای ساخت فایل نمونه لازم است');
+      // اگر کتابخانه XLSX بارگذاری شده بود فایل xlsx می‌سازد، در غیر این صورت فایل CSV سازگار با اکسل را آفلاین دانلود می‌کند
+      if (typeof XLSX !== 'undefined') {
+        const sampleData = [
+          ['ردیف', 'نام و نام خانوادگی'],
+          [1, 'امیرعلی محمدی'],
+          [2, 'محمدطاها حسینی'],
+          [3, 'ابوالفضل کریمی'],
+        ];
+        const ws = XLSX.utils.aoa_to_sheet(sampleData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'دانش آموزان');
+        XLSX.writeFile(wb, 'sample-students.xlsx');
+        showToast('📥 فایل نمونه اکسل دانلود شد');
         return;
       }
-      const sampleData = [
-        ['ردیف', 'نام و نام خانوادگی'],
-        [1, 'امیرعلی محمدی'],
-        [2, 'محمدطاها حسینی'],
-        [3, 'ابوالفضل کریمی'],
-      ];
-      const ws = XLSX.utils.aoa_to_sheet(sampleData);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'دانش آموزان');
-      XLSX.writeFile(wb, 'sample-students.xlsx');
-      showToast('📥 فایل نمونه اکسل دانلود شد');
+
+      const csvSample = '\uFEFF' + [
+        'ردیف,نام و نام خانوادگی',
+        '1,امیرعلی محمدی',
+        '2,محمدطاها حسینی',
+        '3,ابوالفضل کریمی',
+      ].join('\n');
+      const blob = new Blob([csvSample], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sample-students.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📥 فایل نمونه اکسل (CSV) دانلود شد');
     }
 
     // =========================================================================
@@ -1023,10 +1066,10 @@
         showToast(`✅ «${name}» به کلاس اضافه شد`);
       });
 
-      // رویدادهای مربوط به ورودی اکسل (جدید)
+      // رویدادهای مربوط به ورودی اکسل
       const excelInput = document.getElementById('excel-file-input');
       document.getElementById('btn-import-excel').addEventListener('click', () => {
-        excelInput.value = ''; // ریست برای امکان انتخاب مجدد همان فایل
+        excelInput.value = '';
         excelInput.click();
       });
 
