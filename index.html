@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" class="light">
 <head>
@@ -13,6 +12,9 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- کتابخانه خواندن و ساخت فایل اکسل (SheetJS) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -31,7 +33,6 @@
       font-family: 'Vazirmatn', system-ui, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
-    /* اسکرول‌بار ظریف */
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -49,7 +50,6 @@
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
-          <!-- آیکون چک‌لیست -->
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
@@ -178,9 +178,37 @@
 
         <select id="manage-class-select" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
 
+        <!-- بخش جدید: ورود گروهی از فایل اکسل -->
+        <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              ورود گروهی دانش‌آموزان از اکسل
+            </span>
+            <button id="btn-download-sample-excel" type="button" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+              دانلود فایل نمونه
+            </button>
+          </div>
+
+          <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
+            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) شامل ستون <b>«نام و نام خانوادگی»</b> یا دو ستون مجزای <b>«نام»</b> و <b>«نام خانوادگی»</b> را انتخاب کنید.
+          </p>
+
+          <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+          <button id="btn-import-excel" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm shadow-emerald-600/20 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>انتخاب فایل اکسل و افزودن به این کلاس</span>
+          </button>
+        </div>
+
+        <!-- افزودن تکی دانش‌آموز -->
         <div class="flex gap-2">
-          <input id="new-student-input" type="text" placeholder="نام و نام خانوادگی دانش‌آموز..." class="flex-1 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          <button id="btn-add-student" type="button" class="px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold transition active:scale-95 shrink-0">
+          <input id="new-student-input" type="text" placeholder="یا افزودن تکی: نام و نام خانوادگی..." class="flex-1 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="btn-add-student" type="button" class="px-5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition active:scale-95 shrink-0">
             ثبت نام
           </button>
         </div>
@@ -200,7 +228,7 @@
 
   </main>
 
-  <!-- نوار ناوبری پایین صفحه (موبایل‌محور) -->
+  <!-- نوار ناوبری پایین صفحه -->
   <nav class="fixed bottom-0 inset-x-0 z-30 backdrop-blur-xl bg-white/85 dark:bg-slate-900/85 border-t border-slate-200/80 dark:border-slate-800/80">
     <div class="max-w-3xl mx-auto px-3 py-2 grid grid-cols-3 gap-2">
       <button data-tab="attendance" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-600 dark:text-indigo-400 bg-indigo-50/80 dark:bg-indigo-950/50 transition">
@@ -308,7 +336,7 @@
     let classes = [];
     let historyRecords = [];
     let currentClassId = '';
-    let currentStatuses = {}; // { studentId: 'present' | 'absent' | 'late' | 'excused' }
+    let currentStatuses = {};
     let activeModalRecord = null;
     let deleteClassConfirmStep = false;
 
@@ -373,10 +401,9 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100', 'translate-y-0');
         el.classList.add('opacity-0', 'translate-y-[-10px]');
-      }, 2600);
+      }, 3000);
     }
 
-    // کپی سازگار با محیط‌های iFrame و موبایل
     function copyTextToClipboard(text) {
       try {
         const textarea = document.createElement('textarea');
@@ -398,6 +425,164 @@
       } catch {
         showToast('⚠️ خطا در کپی کردن متن');
       }
+    }
+
+    // =========================================================================
+    // پردازش و خواندن فایل اکسل دانش‌آموزان (جدید)
+    // =========================================================================
+    function normalizeText(str) {
+      return String(str || '')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function parseNamesFromWorksheet(worksheet) {
+      // تبدیل شیت اکسل به آرایه دو بعدی (سطر و ستون)
+      const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+      if (!rows || rows.length === 0) return [];
+
+      // یافتن سطر سرستون (در ۵ سطر اول جستجو می‌کنیم)
+      let headerRowIndex = -1;
+      let fullNameCol = -1;
+      let firstNameCol = -1;
+      let lastNameCol = -1;
+
+      const fullHeaders = ['نام و نام خانوادگی', 'نام و نام‌خانوادگی', 'نام دانش آموز', 'نام دانش‌آموز', 'نام کامل', 'نام_و_نام_خانوادگی', 'name', 'fullname'];
+      const firstHeaders = ['نام', 'firstname', 'first name'];
+      const lastHeaders = ['نام خانوادگی', 'نام‌خانوادگی', 'فامیل', 'فامیلی', 'lastname', 'last name'];
+
+      for (let r = 0; r < Math.min(rows.length, 5); r++) {
+        const row = rows[r].map((cell) => normalizeText(cell).toLowerCase());
+        const fIdx = row.findIndex((c) => fullHeaders.includes(c));
+        if (fIdx !== -1) {
+          headerRowIndex = r;
+          fullNameCol = fIdx;
+          break;
+        }
+        const fnIdx = row.findIndex((c) => firstHeaders.includes(c));
+        const lnIdx = row.findIndex((c) => lastHeaders.includes(c));
+        if (fnIdx !== -1 && lnIdx !== -1) {
+          headerRowIndex = r;
+          firstNameCol = fnIdx;
+          lastNameCol = lnIdx;
+          break;
+        }
+      }
+
+      const extractedNames = [];
+
+      if (headerRowIndex !== -1) {
+        // خواندن از سطر بعد از سرستون
+        for (let r = headerRowIndex + 1; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row) continue;
+          let name = '';
+          if (fullNameCol !== -1) {
+            name = normalizeText(row[fullNameCol]);
+          } else if (firstNameCol !== -1 && lastNameCol !== -1) {
+            const fn = normalizeText(row[firstNameCol]);
+            const ln = normalizeText(row[lastNameCol]);
+            name = `${fn} ${ln}`.trim();
+          }
+          if (name && name.length >= 2) {
+            extractedNames.push(name);
+          }
+        }
+      } else {
+        // اگر سرستون نداشت: اولین ستونی که متن غیرعددی دارد را می‌خوانیم
+        for (let r = 0; r < rows.length; r++) {
+          const row = rows[r];
+          if (!row) continue;
+          for (let c = 0; c < row.length; c++) {
+            const val = normalizeText(row[c]);
+            // رد کردن اعداد (مثل شماره ردیف یا کد ملی) و سلول‌های خالی
+            if (val && isNaN(Number(val.replace(/[-/]/g, ''))) && val.length >= 3) {
+              extractedNames.push(val);
+              break;
+            }
+          }
+        }
+      }
+
+      return extractedNames;
+    }
+
+    function handleExcelUpload(file) {
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showToast('⚠️ کتابخانه اکسل بارگذاری نشده؛ اتصال اینترنت را بررسی کنید');
+        return;
+      }
+
+      const cls = getCurrentClass();
+      if (!cls) {
+        showToast('⚠️ ابتدا یک کلاس انتخاب کنید');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+
+          const names = parseNamesFromWorksheet(worksheet);
+          if (names.length === 0) {
+            showToast('⚠️ نامی در فایل اکسل پیدا نشد!');
+            return;
+          }
+
+          const existingNames = new Set(cls.students.map((s) => normalizeText(s.name)));
+          let addedCount = 0;
+
+          names.forEach((rawName, idx) => {
+            const cleanName = normalizeText(rawName);
+            if (cleanName && !existingNames.has(cleanName)) {
+              const newId = 'st_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000);
+              cls.students.push({ id: newId, name: cleanName });
+              currentStatuses[newId] = 'present';
+              existingNames.add(cleanName);
+              addedCount++;
+            }
+          });
+
+          if (addedCount > 0) {
+            saveClassesToStorage();
+            renderClassSelectors();
+            renderStudentList();
+            renderManageStudents();
+            showToast(`✅ ${addedCount} دانش‌آموز از اکسل اضافه شد`);
+          } else {
+            showToast('ℹ️ همه اسامی این فایل از قبل در کلاس وجود دارند');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ خطا در خواندن فایل اکسل');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadSampleExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('⚠️ اتصال اینترنت برای ساخت فایل نمونه لازم است');
+        return;
+      }
+      const sampleData = [
+        ['ردیف', 'نام و نام خانوادگی'],
+        [1, 'امیرعلی محمدی'],
+        [2, 'محمدطاها حسینی'],
+        [3, 'ابوالفضل کریمی'],
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(sampleData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'دانش آموزان');
+      XLSX.writeFile(wb, 'sample-students.xlsx');
+      showToast('📥 فایل نمونه اکسل دانلود شد');
     }
 
     // =========================================================================
@@ -581,7 +766,6 @@
         `"${STATUS_META[e.status]?.label || 'حاضر'}"`,
       ]);
 
-      // افزودن BOM برای نمایش صحیح حروف فارسی در اکسل
       const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -752,34 +936,28 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      // تاریخ شمسی
       document.getElementById('persian-date-display').textContent = getTodayPersianDate();
 
-      // تم ذخیره شده
       let savedTheme = 'light';
       try {
         savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'light';
       } catch {}
       applyTheme(savedTheme);
 
-      // بارگذاری داده‌ها
       loadData();
       resetStatusesForCurrentClass();
       renderClassSelectors();
       renderStudentList();
 
-      // تغییر تم
       document.getElementById('theme-toggle').addEventListener('click', () => {
         const isDark = document.documentElement.classList.contains('dark');
         applyTheme(isDark ? 'light' : 'dark');
       });
 
-      // ناوبری تب‌ها
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // تغییر کلاس در تب اصلی و مدیریت
       document.getElementById('class-select').addEventListener('change', (e) => {
         currentClassId = e.target.value;
         document.getElementById('manage-class-select').value = currentClassId;
@@ -795,7 +973,6 @@
         renderManageStudents();
       });
 
-      // ثبت نهایی
       document.getElementById('btn-save').addEventListener('click', () => {
         const rec = buildCurrentRecordObject();
         if (rec.entries.length === 0) {
@@ -807,16 +984,13 @@
         showToast('✅ حضور و غیاب در حافظه ثبت شد');
       });
 
-      // کپی برای سروش‌پلاس
       document.getElementById('btn-copy-soroush').addEventListener('click', () => {
         const rec = buildCurrentRecordObject();
         copyTextToClipboard(buildSoroushReport(rec));
       });
 
-      // خروجی اکسل
       document.getElementById('btn-export-csv').addEventListener('click', exportCurrentToCsv);
 
-      // افزودن کلاس جدید
       document.getElementById('btn-add-class').addEventListener('click', () => {
         const input = document.getElementById('new-class-input');
         const name = input.value.trim();
@@ -833,10 +1007,9 @@
         showToast(`✅ کلاس «${name}» اضافه شد`);
       });
 
-      // افزودن دانش‌آموز جدید
       document.getElementById('btn-add-student').addEventListener('click', () => {
         const input = document.getElementById('new-student-input');
-        const name = input.value.trim();
+        const name = normalizeText(input.value);
         const cls = getCurrentClass();
         if (!name || !cls) return;
         const newSt = { id: 'st_' + Date.now(), name };
@@ -850,7 +1023,21 @@
         showToast(`✅ «${name}» به کلاس اضافه شد`);
       });
 
-      // حذف کلاس (دو مرحله‌ای بدون confirm مرورگر)
+      // رویدادهای مربوط به ورودی اکسل (جدید)
+      const excelInput = document.getElementById('excel-file-input');
+      document.getElementById('btn-import-excel').addEventListener('click', () => {
+        excelInput.value = ''; // ریست برای امکان انتخاب مجدد همان فایل
+        excelInput.click();
+      });
+
+      excelInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) handleExcelUpload(file);
+      });
+
+      document.getElementById('btn-download-sample-excel').addEventListener('click', downloadSampleExcel);
+
+      // حذف کلاس
       document.getElementById('btn-delete-class').addEventListener('click', () => {
         if (classes.length <= 1) {
           showToast('⚠️ حداقل یک کلاس باید باقی بماند');
@@ -872,7 +1059,6 @@
         showToast('🗑 کلاس حذف شد');
       });
 
-      // بستن مودال جزئیات
       document.getElementById('modal-close').addEventListener('click', () => {
         const modal = document.getElementById('detail-modal');
         modal.classList.add('hidden');
@@ -886,4 +1072,3 @@
   </script>
 </body>
 </html>
-```
