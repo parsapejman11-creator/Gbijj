@@ -183,14 +183,14 @@
 
         <select id="manage-class-select" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
 
-        <!-- ورود گروهی از فایل اکسل -->
+        <!-- ورود گروهی هوشمند از فایل اکسل -->
         <div class="rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
-              ورود گروهی دانش‌آموزان از اکسل
+              ورود هوشمند دانش‌آموزان از اکسل
             </span>
             <button id="btn-download-sample-excel" type="button" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
               دانلود فایل نمونه
@@ -198,7 +198,7 @@
           </div>
 
           <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) شامل ستون <b>«نام و نام خانوادگی»</b> یا دو ستون مجزای <b>«نام»</b> و <b>«نام خانوادگی»</b> (یا کارنامه/لیست سیدا) را انتخاب کنید.
+            سیستم به‌طور خودکار ستون اسامی را از هر فایل اکسل سیدا (<span dir="ltr">.xlsx, .xls, .csv</span>) استخراج کرده و پیش‌نمایش آن را برای تأیید نشان می‌دهد.
           </p>
 
           <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -206,7 +206,7 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-            <span>انتخاب فایل اکسل و افزودن به این کلاس</span>
+            <span>انتخاب فایل اکسل و استخراج اسامی</span>
           </button>
         </div>
 
@@ -258,6 +258,34 @@
       </button>
     </div>
   </nav>
+
+  <!-- مودال پیش‌نمایش و تأیید اسامی اکسل -->
+  <div id="excel-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-3.5 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900 dark:text-white">تأیید اسامی استخراج‌شده</h3>
+          <p id="excel-preview-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">0 دانش‌آموز شناسایی شد</p>
+        </div>
+        <button id="excel-preview-close" type="button" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="excel-preview-list" class="overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 text-sm flex-1 pr-1 border border-slate-200/70 dark:border-slate-800 rounded-2xl px-3"></div>
+
+      <div class="flex gap-2 pt-1">
+        <button id="excel-preview-cancel" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-bold transition">
+          انصراف
+        </button>
+        <button id="excel-preview-confirm" type="button" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 transition">
+          افزودن اسامی تیک‌خورده به کلاس
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- مودال نمایش جزئیات سابقه -->
   <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4">
@@ -345,6 +373,7 @@
     let activeModalRecord = null;
     let deleteClassConfirmStep = false;
     let clearStudentsConfirmStep = false;
+    let pendingExcelCandidates = [];
 
     // =========================================================================
     // توابع کمکی تاریخ شمسی، حافظه، Toast و کلیپ‌بورد
@@ -434,7 +463,7 @@
     }
 
     // =========================================================================
-    // پردازش هوشمند فایل اکسل و فیلتر کردن کامل عناوین غیراسم
+    // موتور هوشمند استخراج نام انسان از فایل اکسل (تشخیص ستون + امتیازدهی اسامی)
     // =========================================================================
     function normalizeText(str) {
       return String(str || '')
@@ -446,40 +475,39 @@
         .trim();
     }
 
-    function isInvalidStudentName(text) {
-      if (!text || text.length < 4 || text.length > 48) return true;
-      // اگر شامل عدد یا علامت دونقطه (مثل «نام :») باشد، اسم دانش‌آموز نیست
-      if (/[0-9۰-۹:]/.test(text)) return true;
-      // هر اسم دانش‌آموز حداقل یک فاصله بین نام و نام خانوادگی دارد
-      if (!text.includes(' ')) return true;
+    // امتیازدهی به یک رشته بر اساس شباهت ساختاری به نام و نام خانوادگی ایرانی
+    function scoreAsHumanName(rawText) {
+      const text = normalizeText(rawText);
+      if (!text || text.length < 5 || text.length > 42) return -100;
 
-      const bannedKeywords = [
-        // عناوین اداری و کارنامه
-        'کارنامه', 'دبیرستان', 'هنرستان', 'مدرسه', 'آموزشگاه', 'سال تحصیلی',
-        'پایه و رشته', 'پایه', 'رشته', 'کلاس', 'پیام', 'ردیف', 'کد ملی',
-        'شماره دانش', 'نام پدر', 'نمره', 'معدل', 'رتبه', 'تعداد', 'جمع',
-        'میانگین', 'واحد', 'درس', 'انضباط', 'امضاء', 'مدیر', 'معاون', 'توضیحات',
-        'گزارش', 'لیست دانش', 'فهرست', 'نام و نام خانوادگی', 'نام خانوادگی',
-        // ماه‌ها و پایه‌های تحصیلی
-        'فروردین', 'اردیبهشت', 'خرداد', 'تیرماه', 'مرداد', 'شهریور',
-        'مهرماه', 'آبان', 'آذرماه', 'دی ماه', 'بهمن', 'اسفند',
-        'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم',
-        // نام درس‌های مدرسه
-        'معارف اسلامی', 'قرآن', 'پیام های آسمان', 'پیام‌های آسمان', 'هدیه های آسمان',
-        'املای فارسی', 'قرائت فارسی', 'انشای فارسی', 'نگارش', 'ادبیات فارسی', 'زبان و ادبیات',
-        'زبان خارجه', 'زبان انگلیسی', 'عربی', 'ریاضی', 'ریاضیات',
-        'علوم تجربی', 'فیزیک', 'شیمی', 'زیست شناسی', 'زمین شناسی',
-        'مطالعات اجتماعی', 'تاریخ', 'جغرافیا', 'تربیت بدنی', 'ورزش',
-        'کار وفناوری', 'کار و فناوری', 'تفکر و سبک زندگی', 'تفکر و پژوهش',
-        'فرهنگ و هنر', 'هنر', 'آمادگی دفاعی', 'اقتصاد', 'فلسفه', 'منطق', 'روانشناسی'
-      ];
+      // وجود هرگونه عدد، دونقطه، پرانتز، خط تیره یا علامت غیرحروفی فوراً رد می‌شود
+      if (/[^آ-یءئؤأإة\s\u200c]/.test(text)) return -100;
 
-      return bannedKeywords.some((kw) => text.includes(kw));
+      const words = text.split(' ').filter(Boolean);
+      // اسم و فامیل ایرانی بین ۲ تا ۴ کلمه دارد
+      if (words.length < 2 || words.length > 4) return -100;
+
+      // رد کردن هرگونه واژه غیرانسانی (درس‌ها، ماه‌ها، پایه‌ها، عناوین کارنامه)
+      const nonPersonRegex = /(کارنامه|دبیرستان|هنرستان|مدرسه|آموزشگاه|تحصیلی|پایه|رشته|کلاس|پیام|ردیف|ملی|دانش|پدر|نمره|معدل|رتبه|تعداد|جمع|میانگین|واحد|درس|انضباط|امضا|مدیر|معاون|توضیح|گزارش|فهرست|لیست|خانوادگی|فروردین|اردیبهشت|خرداد|تیر|مرداد|شهریور|مهر|آبان|آذر|بهمن|اسفند|هفتم|هشتم|نهم|دهم|یازدهم|دوازدهم|اول|دوم|سوم|چهارم|معارف|اسلامی|قرآن|آسمان|هدیه|املا|فارسی|قرائت|انشا|نگارش|ادبیات|زبان|خارجه|انگلیسی|عربی|ریاضی|علوم|تجربی|فیزیک|شیمی|زیست|زمین|مطالعات|اجتماعی|تاریخ|جغرافیا|تربیت|بدنی|ورزش|فناوری|تفکر|سبک|زندگی|پژوهش|فرهنگ|هنر|آمادگی|دفاعی|اقتصاد|فلسفه|منطق|روانشناسی|شماره|وضعیت|نتیجه|قبول|تجدید|مرخصی|غیبت|تاخیر|حاضر|غایب)/;
+      if (nonPersonRegex.test(text)) return -100;
+
+      let score = 10;
+
+      // امتیاز مثبت قوی برای نام‌های کوچک رایج ایرانی
+      const commonFirstNames = /^(محمد|امیر|علی|حسین|رضا|مهدی|ابوالفضل|طاها|پارسا|سبحان|سینا|کیان|کیانوش|آرش|نیما|یاسین|متین|سروش|پویا|دانیال|ماهان|احسان|محسن|اسماعیل|مرتضی|مصطفی|مجتبی|سعید|حمید|وحید|مسعود|داوود|یوسف|یونس|بنیامین|ایلیا|آرین|آرتین|رهام|رادین|سامان|سیاوش|سهراب|پدرام|بهرام|فرهاد|فرزاد|مهرداد|شهرام|پیمان|کیوان|عرفان|ایمان|احمد|محمود|قاسم|کاظم|اکبر|اصغر|عباس|حسن|صادق|باقر|جعفر|هادی|جواد|سجاد|میثم|میلاد|بهزاد|نوید|امید|فاطمه|زهرا|مریم|زینب|سارا|نازنین|هستی|ستایش|نرگس|ریحانه|معصومه|مطهره|فائزه|حدیث|ثنا|باران|آوا|النا|سوفیا|مبینا|ملیکا|درسا|پارمیدا|آیدا|مهسا|نگین|شیما|سمیرا|الهام|سپیده|بهاره|نسترن|غزل|ترانه)/;
+      if (commonFirstNames.test(words[0])) score += 35;
+
+      // امتیاز مثبت قوی برای پسوندها و پیشوندهای فامیلی ایرانی
+      const familyAffixes = /(پور|زاده|یان|نیا|فر|راد|مهر|بخش|خواه|دوست|پرست|پناه|جانی|خانی|بیگی|لو|وند|کیایی|تبار|نژاد|منش|سادات|حسینی|رضایی|محمدی|احمدی|کریمی|جعفری|موسوی|قاسمی|صادقی|مرادی|باقری|رحیمی|عباسی|نجفی|یوسفی|اکبری|اصغری|هاشمی|طاهری|کاظمی|ملکی|نوری|سلطانی|زارعی|شریفی|انوری|بختیاری|اخلاقی|اسماعیلی|منصوری)/;
+      if (familyAffixes.test(words[words.length - 1])) score += 35;
+
+      return score;
     }
 
     function extractNamesFromRows(rows) {
       if (!rows || rows.length === 0) return [];
 
+      // گام ۱: بررسی وجود سرستون استاندارد (در ۵۰ سطر اول)
       let headerRowIndex = -1;
       let fullNameCol = -1;
       let firstNameCol = -1;
@@ -488,12 +516,12 @@
       const fullHeaders = [
         'نام و نام خانوادگی', 'نام و نام‌خانوادگی', 'نام ونام خانوادگی',
         'نام دانش آموز', 'نام دانش‌آموز', 'نام کامل', 'نام_و_نام_خانوادگی',
-        'نام و فامیل', 'نام و نام خانوادگی دانش آموز', 'name', 'fullname'
+        'نام و فامیل', 'name', 'fullname'
       ];
-      const firstHeaders = ['نام', 'نام دانش آموز', 'firstname', 'first name'];
-      const lastHeaders = ['نام خانوادگی', 'نام‌خانوادگی', 'فامیل', 'فامیلی', 'lastname', 'last name'];
+      const firstHeaders = ['نام', 'نام دانش آموز', 'firstname'];
+      const lastHeaders = ['نام خانوادگی', 'نام‌خانوادگی', 'فامیل', 'فامیلی', 'lastname'];
 
-      for (let r = 0; r < Math.min(rows.length, 40); r++) {
+      for (let r = 0; r < Math.min(rows.length, 50); r++) {
         const row = rows[r].map((cell) => normalizeText(cell).replace(/:/g, '').trim().toLowerCase());
         const fIdx = row.findIndex((c) => fullHeaders.includes(c) || c.startsWith('نام و نام خانوادگی'));
         if (fIdx !== -1) {
@@ -511,7 +539,7 @@
         }
       }
 
-      const extractedNames = [];
+      const candidates = [];
 
       if (headerRowIndex !== -1) {
         for (let r = headerRowIndex + 1; r < rows.length; r++) {
@@ -525,25 +553,40 @@
             const ln = normalizeText(row[lastNameCol]);
             name = `${fn} ${ln}`.trim();
           }
-          if (name && !isInvalidStudentName(name)) {
-            extractedNames.push(name);
+          if (scoreAsHumanName(name) > 0) {
+            candidates.push(name);
           }
         }
-      } else {
+        if (candidates.length > 0) return candidates;
+      }
+
+      // گام ۲ (خوشه‌بندی ستونی): پیدا کردن ستونی که بیشترین تراکم اسامی واقعی انسان را دارد
+      let maxCols = 0;
+      rows.forEach((r) => { if (r && r.length > maxCols) maxCols = r.length; });
+
+      let bestCol = -1;
+      let bestColScore = 0;
+      let bestColNames = [];
+
+      for (let c = 0; c < maxCols; c++) {
+        let colScore = 0;
+        const colNames = [];
         for (let r = 0; r < rows.length; r++) {
-          const row = rows[r];
-          if (!row) continue;
-          for (let c = 0; c < row.length; c++) {
-            const val = normalizeText(row[c]);
-            if (val && !isInvalidStudentName(val)) {
-              extractedNames.push(val);
-              break;
-            }
+          const val = normalizeText(rows[r]?.[c]);
+          const s = scoreAsHumanName(val);
+          if (s > 0) {
+            colScore += s;
+            colNames.push(val);
           }
+        }
+        if (colScore > bestColScore && colNames.length >= 1) {
+          bestColScore = colScore;
+          bestCol = c;
+          bestColNames = colNames;
         }
       }
 
-      return extractedNames;
+      return bestCol !== -1 ? bestColNames : [];
     }
 
     function parseCsvTextToRows(text) {
@@ -554,34 +597,98 @@
       });
     }
 
-    function addExtractedNamesToClass(cls, names) {
+    function openExcelPreviewModal(cls, names) {
       if (!names || names.length === 0) {
-        showToast('⚠️ نام دانش‌آموزی در فایل پیدا نشد!');
+        showToast('⚠️ نام دانش‌آموزی در این فایل شناسایی نشد');
+        return;
+      }
+
+      const existingNames = new Set(cls.students.map((s) => normalizeText(s.name)));
+      const uniqueNewNames = [];
+      const seenInFile = new Set();
+
+      names.forEach((raw) => {
+        const clean = normalizeText(raw);
+        if (clean && !seenInFile.has(clean)) {
+          seenInFile.add(clean);
+          uniqueNewNames.push({
+            name: clean,
+            alreadyExists: existingNames.has(clean),
+            checked: !existingNames.has(clean),
+          });
+        }
+      });
+
+      pendingExcelCandidates = uniqueNewNames;
+      const newCount = uniqueNewNames.filter((x) => !x.alreadyExists).length;
+      document.getElementById('excel-preview-subtitle').textContent =
+        `${uniqueNewNames.length} مورد پیدا شد (${newCount} دانش‌آموز جدید)`;
+
+      const listEl = document.getElementById('excel-preview-list');
+      listEl.innerHTML = uniqueNewNames
+        .map(
+          (item, idx) => `
+          <label class="py-2.5 flex items-center justify-between gap-2 cursor-pointer select-none">
+            <div class="flex items-center gap-2.5">
+              <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleExcelCandidate(${idx}, this.checked)" class="w-4 h-4 rounded accent-emerald-600" />
+              <span class="text-sm font-medium ${item.alreadyExists ? 'text-slate-400 line-through' : 'text-slate-800 dark:text-slate-100'}">${idx + 1}. ${item.name}</span>
+            </div>
+            ${item.alreadyExists ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500">تکراری</span>' : ''}
+          </label>`
+        )
+        .join('');
+
+      const modal = document.getElementById('excel-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    window.toggleExcelCandidate = function (idx, isChecked) {
+      if (pendingExcelCandidates[idx]) {
+        pendingExcelCandidates[idx].checked = isChecked;
+      }
+    };
+
+    function closeExcelPreviewModal() {
+      const modal = document.getElementById('excel-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingExcelCandidates = [];
+    }
+
+    function confirmExcelCandidates() {
+      const cls = getCurrentClass();
+      if (!cls) return;
+
+      const selected = pendingExcelCandidates.filter((x) => x.checked);
+      if (selected.length === 0) {
+        showToast('⚠️ هیچ اسمی تیک نخورده است');
         return;
       }
 
       const existingNames = new Set(cls.students.map((s) => normalizeText(s.name)));
       let addedCount = 0;
 
-      names.forEach((rawName, idx) => {
-        const cleanName = normalizeText(rawName);
-        if (cleanName && !existingNames.has(cleanName)) {
+      selected.forEach((item, idx) => {
+        if (!existingNames.has(item.name)) {
           const newId = 'st_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 1000);
-          cls.students.push({ id: newId, name: cleanName });
+          cls.students.push({ id: newId, name: item.name });
           currentStatuses[newId] = 'present';
-          existingNames.add(cleanName);
+          existingNames.add(item.name);
           addedCount++;
         }
       });
+
+      closeExcelPreviewModal();
 
       if (addedCount > 0) {
         saveClassesToStorage();
         renderClassSelectors();
         renderStudentList();
         renderManageStudents();
-        showToast(`✅ ${addedCount} دانش‌آموز با موفقیت اضافه شد`);
+        showToast(`✅ ${addedCount} دانش‌آموز با موفقیت به کلاس اضافه شد`);
       } else {
-        showToast('ℹ️ همه اسامی این فایل از قبل در کلاس وجود دارند');
+        showToast('ℹ️ همه موارد انتخاب‌شده از قبل در کلاس وجود داشتند');
       }
     }
 
@@ -601,7 +708,7 @@
           try {
             const rows = parseCsvTextToRows(e.target.result);
             const names = extractNamesFromRows(rows);
-            addExtractedNamesToClass(cls, names);
+            openExcelPreviewModal(cls, names);
           } catch {
             showToast('⚠️ خطا در خواندن فایل CSV');
           }
@@ -620,12 +727,11 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          // فقط شیت اول (لیست اصلی کلاس) را می‌خوانیم تا وارد شیت‌های کارنامه تک‌نفره نشود
           const firstSheetName = workbook.SheetNames[0];
           const worksheet = workbook.Sheets[firstSheetName];
           const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
           const names = extractNamesFromRows(rows);
-          addExtractedNamesToClass(cls, names);
+          openExcelPreviewModal(cls, names);
         } catch (err) {
           console.error(err);
           showToast('⚠️ خطا در خواندن فایل اکسل');
@@ -1108,7 +1214,7 @@
         showToast(`✅ «${name}» به کلاس اضافه شد`);
       });
 
-      // رویدادهای مربوط به ورودی اکسل
+      // رویدادهای مربوط به ورودی اکسل و مودال پیش‌نمایش
       const excelInput = document.getElementById('excel-file-input');
       document.getElementById('btn-import-excel').addEventListener('click', () => {
         excelInput.value = '';
@@ -1119,6 +1225,10 @@
         const file = e.target.files?.[0];
         if (file) handleExcelUpload(file);
       });
+
+      document.getElementById('excel-preview-close').addEventListener('click', closeExcelPreviewModal);
+      document.getElementById('excel-preview-cancel').addEventListener('click', closeExcelPreviewModal);
+      document.getElementById('excel-preview-confirm').addEventListener('click', confirmExcelCandidates);
 
       document.getElementById('btn-download-sample-excel').addEventListener('click', downloadSampleExcel);
 
