@@ -198,7 +198,7 @@
           </div>
 
           <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) شامل ستون <b>«نام و نام خانوادگی»</b> یا دو ستون مجزای <b>«نام»</b> و <b>«نام خانوادگی»</b> (یا خروجی سیدا) را انتخاب کنید.
+            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) شامل ستون <b>«نام و نام خانوادگی»</b> یا دو ستون مجزای <b>«نام»</b> و <b>«نام خانوادگی»</b> (یا کارنامه/لیست سیدا) را انتخاب کنید.
           </p>
 
           <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -434,7 +434,7 @@
     }
 
     // =========================================================================
-    // پردازش هوشمند فایل اکسل و کارنامه سیدا
+    // پردازش هوشمند فایل اکسل و فیلتر کردن کامل عناوین غیراسم
     // =========================================================================
     function normalizeText(str) {
       return String(str || '')
@@ -446,18 +446,32 @@
         .trim();
     }
 
-    // فیلتر کردن تیترهای اداری کارنامه و جدول تا اشتباهی به‌عنوان نام دانش‌آموز وارد نشوند
     function isInvalidStudentName(text) {
-      if (!text || text.length < 3 || text.length > 55) return true;
-      // اگر عدد یا تاریخ باشد
-      if (!isNaN(Number(text.replace(/[-/.,\s]/g, '')))) return true;
+      if (!text || text.length < 4 || text.length > 48) return true;
+      // اگر شامل عدد یا علامت دونقطه (مثل «نام :») باشد، اسم دانش‌آموز نیست
+      if (/[0-9۰-۹:]/.test(text)) return true;
+      // هر اسم دانش‌آموز حداقل یک فاصله بین نام و نام خانوادگی دارد
+      if (!text.includes(' ')) return true;
 
       const bannedKeywords = [
+        // عناوین اداری و کارنامه
         'کارنامه', 'دبیرستان', 'هنرستان', 'مدرسه', 'آموزشگاه', 'سال تحصیلی',
         'پایه و رشته', 'پایه', 'رشته', 'کلاس', 'پیام', 'ردیف', 'کد ملی',
         'شماره دانش', 'نام پدر', 'نمره', 'معدل', 'رتبه', 'تعداد', 'جمع',
         'میانگین', 'واحد', 'درس', 'انضباط', 'امضاء', 'مدیر', 'معاون', 'توضیحات',
-        'گزارش', 'لیست دانش', 'فهرست'
+        'گزارش', 'لیست دانش', 'فهرست', 'نام و نام خانوادگی', 'نام خانوادگی',
+        // ماه‌ها و پایه‌های تحصیلی
+        'فروردین', 'اردیبهشت', 'خرداد', 'تیرماه', 'مرداد', 'شهریور',
+        'مهرماه', 'آبان', 'آذرماه', 'دی ماه', 'بهمن', 'اسفند',
+        'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم',
+        // نام درس‌های مدرسه
+        'معارف اسلامی', 'قرآن', 'پیام های آسمان', 'پیام‌های آسمان', 'هدیه های آسمان',
+        'املای فارسی', 'قرائت فارسی', 'انشای فارسی', 'نگارش', 'ادبیات فارسی', 'زبان و ادبیات',
+        'زبان خارجه', 'زبان انگلیسی', 'عربی', 'ریاضی', 'ریاضیات',
+        'علوم تجربی', 'فیزیک', 'شیمی', 'زیست شناسی', 'زمین شناسی',
+        'مطالعات اجتماعی', 'تاریخ', 'جغرافیا', 'تربیت بدنی', 'ورزش',
+        'کار وفناوری', 'کار و فناوری', 'تفکر و سبک زندگی', 'تفکر و پژوهش',
+        'فرهنگ و هنر', 'هنر', 'آمادگی دفاعی', 'اقتصاد', 'فلسفه', 'منطق', 'روانشناسی'
       ];
 
       return bannedKeywords.some((kw) => text.includes(kw));
@@ -479,9 +493,8 @@
       const firstHeaders = ['نام', 'نام دانش آموز', 'firstname', 'first name'];
       const lastHeaders = ['نام خانوادگی', 'نام‌خانوادگی', 'فامیل', 'فامیلی', 'lastname', 'last name'];
 
-      // جستجو در ۴۰ سطر اول (مناسب فایل‌های کارنامه سیدا که بالای جدول تیتر دارند)
       for (let r = 0; r < Math.min(rows.length, 40); r++) {
-        const row = rows[r].map((cell) => normalizeText(cell).toLowerCase());
+        const row = rows[r].map((cell) => normalizeText(cell).replace(/:/g, '').trim().toLowerCase());
         const fIdx = row.findIndex((c) => fullHeaders.includes(c) || c.startsWith('نام و نام خانوادگی'));
         if (fIdx !== -1) {
           headerRowIndex = r;
@@ -517,13 +530,12 @@
           }
         }
       } else {
-        // حالت بدون سرستون: فقط مقادیری که شبیه اسم واقعی انسان هستند و جزو تیترهای مدرسه نیستند
         for (let r = 0; r < rows.length; r++) {
           const row = rows[r];
           if (!row) continue;
           for (let c = 0; c < row.length; c++) {
             const val = normalizeText(row[c]);
-            if (val && !isInvalidStudentName(val) && val.includes(' ')) {
+            if (val && !isInvalidStudentName(val)) {
               extractedNames.push(val);
               break;
             }
@@ -544,7 +556,7 @@
 
     function addExtractedNamesToClass(cls, names) {
       if (!names || names.length === 0) {
-        showToast('⚠️ نام دانش‌آموزی در این فایل پیدا نشد! از فایل لیست دانش‌آموزان سیدا استفاده کنید');
+        showToast('⚠️ نام دانش‌آموزی در فایل پیدا نشد!');
         return;
       }
 
@@ -608,17 +620,12 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          let allExtractedNames = [];
-
-          // بررسی تمام شیت‌های فایل اکسل (در کارنامه یا خروجی سیدا گاهی دانش‌آموزان در شیت‌های بعدی هستند)
-          workbook.SheetNames.forEach((sheetName) => {
-            const worksheet = workbook.Sheets[sheetName];
-            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-            const names = extractNamesFromRows(rows);
-            allExtractedNames = allExtractedNames.concat(names);
-          });
-
-          addExtractedNamesToClass(cls, allExtractedNames);
+          // فقط شیت اول (لیست اصلی کلاس) را می‌خوانیم تا وارد شیت‌های کارنامه تک‌نفره نشود
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+          const names = extractNamesFromRows(rows);
+          addExtractedNamesToClass(cls, names);
         } catch (err) {
           console.error(err);
           showToast('⚠️ خطا در خواندن فایل اکسل');
