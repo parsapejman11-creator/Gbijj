@@ -3,7 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="حضور و غیاب" />
   <title>سامانه هوشمند حضور و غیاب مدرسه</title>
+
+  <!-- آیکون اپلیکیشن (PWA) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Cpath d='M160 264l64 64 128-144' fill='none' stroke='%23ffffff' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Cpath d='M160 264l64 64 128-144' fill='none' stroke='%23ffffff' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="pwa-manifest" rel="manifest" />
 
   <!-- فونت فارسی وزیرمتن -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -42,38 +51,56 @@
       background: rgba(148, 163, 184, 0.4);
       border-radius: 999px;
     }
+    @keyframes pulse-ring {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .voice-listening {
+      animation: pulse-ring 1.3s infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-800 dark:text-slate-100 transition-colors duration-300 pb-24">
 
   <!-- هدر شیشه‌ای ثابت بالا -->
   <header class="sticky top-0 z-30 backdrop-blur-xl bg-white/75 dark:bg-slate-900/75 border-b border-slate-200/70 dark:border-slate-800/80 shadow-sm">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-600 to-sky-500 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">
             حضور و غیاب مدرسه
           </h1>
-          <p id="persian-date-display" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+          <p id="persian-date-display" class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5 truncate">
             در حال بارگذاری تاریخ...
           </p>
         </div>
       </div>
 
-      <!-- دکمه تغییر حالت شب و روز -->
-      <button id="theme-toggle" type="button" aria-label="تغییر تم" class="p-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-amber-400 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 transition active:scale-95">
-        <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-        </svg>
-        <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-        </svg>
-      </button>
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- دکمه نصب به شکل اپلیکیشن (PWA) -->
+        <button id="btn-install-app" type="button" title="نصب روی گوشی" class="px-3 py-2 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 text-xs font-bold flex items-center gap-1.5 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>نصب اپ</span>
+        </button>
+
+        <!-- دکمه تغییر حالت شب و روز -->
+        <button id="theme-toggle" type="button" aria-label="تغییر تم" class="p-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-amber-400 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 transition active:scale-95">
+          <svg id="icon-sun" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -121,6 +148,41 @@
         <div class="rounded-2xl bg-sky-50/90 dark:bg-sky-950/40 border border-sky-200/70 dark:border-sky-800/50 p-2.5 shadow-sm">
           <div id="stat-excused" class="text-lg font-extrabold text-sky-600 dark:text-sky-400">0</div>
           <div class="text-[11px] font-medium text-sky-700 dark:text-sky-300">موجه</div>
+        </div>
+      </div>
+
+      <!-- نوار جستجوی سریع، حضور و غیاب صوتی و فیلتر لیست -->
+      <div class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/70 dark:border-slate-800 p-3.5 shadow-sm space-y-3">
+        <div class="flex items-center gap-2">
+          <!-- کادر جستجو -->
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="student-search-input" type="text" placeholder="جستجوی سریع نام دانش‌آموز..." class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 pr-10 pl-8 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition" />
+            <button id="btn-clear-search" type="button" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 dark:hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- دکمه حضور و غیاب صوتی -->
+          <button id="btn-voice-attendance" type="button" title="حضور و غیاب صوتی (مثلاً: رضایی غایب)" class="px-3.5 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm shadow-indigo-500/20 flex items-center gap-1.5 transition active:scale-95 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+            <span id="voice-btn-label">صوتی</span>
+          </button>
+        </div>
+
+        <!-- دکمه‌های فیلتر وضعیت -->
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition shrink-0">همه</button>
+          <button type="button" data-filter="present" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition shrink-0">حاضرین</button>
+          <button type="button" data-filter="absent" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition shrink-0">غایبین</button>
+          <button type="button" data-filter="late" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition shrink-0">تأخیری‌ها</button>
+          <button type="button" data-filter="excused" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition shrink-0">موجه</button>
         </div>
       </div>
 
@@ -198,7 +260,7 @@
           </div>
 
           <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) یا خروجی سیدا را انتخاب کنید. در پنجره پیش‌نمایش می‌توانید ستون دلخواه را هم دستی انتخاب کنید تا هیچ اسمی جا نماند.
+            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) یا خروجی سیدا را انتخاب کنید. در پنجره پیش‌نمایش می‌توانید ستون دلخواه را هم دستی انتخاب کنید.
           </p>
 
           <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -221,7 +283,7 @@
         <div id="manage-student-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
       </div>
 
-      <!-- بخش جدید: پشتیبان‌گیری و انتقال اطلاعات (گوشی و لپ‌تاپ) -->
+      <!-- پشتیبان‌گیری و انتقال اطلاعات -->
       <div class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/70 dark:border-slate-800 p-4 shadow-sm space-y-3">
         <div>
           <h2 class="text-sm font-extrabold text-slate-800 dark:text-white flex items-center gap-2">
@@ -306,7 +368,6 @@
         </button>
       </div>
 
-      <!-- انتخاب دستی ستون اکسل -->
       <div class="space-y-1">
         <label for="excel-col-select" class="block text-[11px] font-bold text-slate-500 dark:text-slate-400">منبع استخراج (در صورت جا افتادن اسم، ستون را دستی انتخاب کنید):</label>
         <select id="excel-col-select" class="w-full rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-xs font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
@@ -369,8 +430,8 @@
   </div>
 
   <!-- پیام Toast شناور -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px]">
-    <div id="toast-box" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2 whitespace-nowrap">
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-[-10px] max-w-[92vw]">
+    <div id="toast-box" class="px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold shadow-xl flex items-center gap-2 text-center">
       <span id="toast-text">انجام شد</span>
     </div>
   </div>
@@ -431,13 +492,50 @@
     let historyRecords = [];
     let currentClassId = '';
     let currentStatuses = {};
-    let currentNotes = {}; // { studentId: 'یادداشت' }
+    let currentNotes = {};
     let activeModalRecord = null;
     let activeNoteStudentId = null;
     let deleteClassConfirmStep = false;
     let clearStudentsConfirmStep = false;
     let pendingExcelCandidates = [];
-    let lastUploadedAllRows = []; // ذخیره کل سطرهای فایل اکسل برای انتخاب دستی ستون
+    let lastUploadedAllRows = [];
+
+    // وضعیت جستجو، فیلتر، صوتی و PWA
+    let searchQuery = '';
+    let activeStatusFilter = 'all';
+    let deferredInstallPrompt = null;
+    let speechRecognition = null;
+    let isVoiceListening = false;
+
+    // =========================================================================
+    // راه‌اندازی مانیفست PWA برای نصب به شکل اپلیکیشن
+    // =========================================================================
+    function initPwaManifest() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%234f46e5'/%3E%3Cpath d='M160 264l64 64 128-144' fill='none' stroke='%23ffffff' stroke-width='44' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+        const manifest = {
+          name: 'سامانه حضور و غیاب مدرسه',
+          short_name: 'حضور و غیاب',
+          start_url: location.href,
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#4f46e5',
+          dir: 'rtl',
+          lang: 'fa',
+          icons: [
+            { src: iconSvg, sizes: '192x192', type: 'image/svg+xml' },
+            { src: iconSvg, sizes: '512x512', type: 'image/svg+xml' },
+          ],
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+      } catch {}
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
 
     // =========================================================================
     // توابع کمکی تاریخ شمسی، حافظه، Toast و کلیپ‌بورد
@@ -500,7 +598,7 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100', 'translate-y-0');
         el.classList.add('opacity-0', 'translate-y-[-10px]');
-      }, 3400);
+      }, 3600);
     }
 
     function copyTextToClipboard(text) {
@@ -526,10 +624,119 @@
       }
     }
 
-    // =========================================================================
-    // استخراج اکسل (خودکار + انتخاب دستی ستون بدون جا انداختن)
-    // =========================================================================
     function normalizeText(str) {
+      return String(str || '')
+        .replace(/\uFEFF/g, '')
+        .replace(/ي/g, 'ی')
+        .replace(/ك/g, 'ک')
+        .replace(/أ|إ|آ/g, 'ا')
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // =========================================================================
+    // حضور و غیاب صوتی (Web Speech API - فارسی)
+    // =========================================================================
+    function processVoiceCommand(transcript) {
+      const cls = getCurrentClass();
+      if (!cls || cls.students.length === 0) return;
+
+      const text = normalizeText(transcript);
+      let targetStatus = null;
+
+      if (/(غایب|غیبت|نیست|نیومد)/.test(text)) targetStatus = 'absent';
+      else if (/(تاخیر|تأخیر|دیر)/.test(text)) targetStatus = 'late';
+      else if (/(موجه|مرخصی|گواهی)/.test(text)) targetStatus = 'excused';
+      else if (/(حاضر|هست|اومد)/.test(text)) targetStatus = 'present';
+
+      // پیدا کردن دانش‌آموزان منطبق با جمله گفته‌شده
+      const matchedStudents = cls.students.filter((st) => {
+        const normName = normalizeText(st.name);
+        if (text.includes(normName)) return true;
+        const parts = normName.split(' ').filter((p) => p.length >= 3);
+        return parts.some((part) => text.includes(part));
+      });
+
+      if (matchedStudents.length === 0) {
+        showToast(`🎤 شنیده شد: «${transcript}» — دانش‌آموزی منطبق نبود`);
+        return;
+      }
+
+      if (!targetStatus) {
+        // اگر فقط اسم را گفت، به صورت پیش‌فرض غایب می‌زند یا در جستجو نشان می‌دهد
+        targetStatus = 'absent';
+      }
+
+      matchedStudents.forEach((st) => {
+        currentStatuses[st.id] = targetStatus;
+      });
+
+      renderStudentList();
+      const statusLabel = STATUS_META[targetStatus].label;
+      const namesList = matchedStudents.map((s) => s.name).join('، ');
+      showToast(`🎤 ثبت شد: ${namesList} ← ${statusLabel}`);
+    }
+
+    function toggleVoiceAttendance() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('⚠️ مرورگر شما از تشخیص گفتار پشتیبانی نمی‌کند (از کروم استفاده کنید)');
+        return;
+      }
+
+      const btn = document.getElementById('btn-voice-attendance');
+      const label = document.getElementById('voice-btn-label');
+
+      if (isVoiceListening && speechRecognition) {
+        speechRecognition.stop();
+        return;
+      }
+
+      speechRecognition = new SpeechRec();
+      speechRecognition.lang = 'fa-IR';
+      speechRecognition.interimResults = false;
+      speechRecognition.maxAlternatives = 1;
+
+      speechRecognition.onstart = () => {
+        isVoiceListening = true;
+        btn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+        btn.classList.add('bg-rose-600', 'hover:bg-rose-700', 'voice-listening');
+        label.textContent = 'در حال شنیدن...';
+        showToast('🎤 صحبت کنید (مثلاً: رضایی غایب)');
+      };
+
+      speechRecognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript) processVoiceCommand(transcript);
+      };
+
+      speechRecognition.onerror = (event) => {
+        if (event.error === 'not-allowed') {
+          showToast('⚠️ دسترسی میکروفون داده نشده است');
+        } else {
+          showToast('⚠️ صدایی تشخیص داده نشد؛ دوباره تلاش کنید');
+        }
+      };
+
+      speechRecognition.onend = () => {
+        isVoiceListening = false;
+        btn.classList.remove('bg-rose-600', 'hover:bg-rose-700', 'voice-listening');
+        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+        label.textContent = 'صوتی';
+      };
+
+      try {
+        speechRecognition.start();
+      } catch {
+        showToast('⚠️ خطا در فعال‌سازی میکروفون');
+      }
+    }
+
+    // =========================================================================
+    // استخراج اکسل (خودکار + انتخاب دستی ستون)
+    // =========================================================================
+    function normalizeForExcel(str) {
       return String(str || '')
         .replace(/\uFEFF/g, '')
         .replace(/ي/g, 'ی')
@@ -550,7 +757,7 @@
     }
 
     function isNonStudentText(rawText) {
-      const text = normalizeText(rawText);
+      const text = normalizeForExcel(rawText);
       if (!text || text.length < 3 || text.length > 55) return true;
       if (/[0-9۰-۹:]/.test(text)) return true;
 
@@ -582,14 +789,13 @@
       for (let r = 0; r < rows.length; r++) {
         const row = rows[r] || [];
         for (let c = 0; c < row.length; c++) {
-          const cellRaw = normalizeText(row[c]);
+          const cellRaw = normalizeForExcel(row[c]);
           if (!cellRaw) continue;
           const label = cellRaw.replace(/[:：]/g, '').trim();
 
-          // حالت نام و نام خانوادگی یکجا در کارنامه
           if (label === 'نام و نام خانوادگی' || label === 'نام و نام‌خانوادگی') {
             for (let offset = 1; offset <= 10; offset++) {
-              const val = normalizeText(row[c + offset]);
+              const val = normalizeForExcel(row[c + offset]);
               if (val && !val.includes(':') && !isNonStudentText(val)) {
                 pairs.push(val);
                 break;
@@ -600,7 +806,7 @@
 
           if (label === 'نام' || label === 'نام دانش آموز' || label === 'نام دانش‌آموز') {
             for (let offset = 1; offset <= 10; offset++) {
-              const val = normalizeText(row[c + offset]);
+              const val = normalizeForExcel(row[c + offset]);
               if (val && !val.includes(':') && !isNonStudentText(val + ' تست')) {
                 pendingFirstName = val;
                 break;
@@ -608,7 +814,7 @@
             }
           } else if (label === 'نام خانوادگی' || label === 'نام‌خانوادگی' || label === 'فامیل') {
             for (let offset = 1; offset <= 10; offset++) {
-              const val = normalizeText(row[c + offset]);
+              const val = normalizeForExcel(row[c + offset]);
               if (val && !val.includes(':') && !isNonStudentText(val + ' تست')) {
                 pendingLastName = val;
                 break;
@@ -617,10 +823,10 @@
           }
 
           if (cellRaw.startsWith('نام :') || cellRaw.startsWith('نام:')) {
-            const val = normalizeText(cellRaw.replace(/^نام\s*[:：]/, ''));
+            const val = normalizeForExcel(cellRaw.replace(/^نام\s*[:：]/, ''));
             if (val && !isNonStudentText(val + ' تست')) pendingFirstName = val;
           } else if (cellRaw.startsWith('نام خانوادگی :') || cellRaw.startsWith('نام خانوادگی:')) {
-            const val = normalizeText(cellRaw.replace(/^نام خانوادگی\s*[:：]/, ''));
+            const val = normalizeForExcel(cellRaw.replace(/^نام خانوادگی\s*[:：]/, ''));
             if (val && !isNonStudentText(val + ' تست')) pendingLastName = val;
           }
 
@@ -654,7 +860,7 @@
       const lastHeaders = ['نام خانوادگی', 'نام‌خانوادگی', 'فامیل', 'فامیلی', 'lastname'];
 
       for (let r = 0; r < rows.length; r++) {
-        const row = (rows[r] || []).map((cell) => normalizeText(cell).replace(/[:：]/g, '').trim().toLowerCase());
+        const row = (rows[r] || []).map((cell) => normalizeForExcel(cell).replace(/[:：]/g, '').trim().toLowerCase());
         const fIdx = row.findIndex((c) => fullHeaders.includes(c) || c.startsWith('نام و نام خانوادگی'));
         if (fIdx !== -1) {
           headerRowIndex = r;
@@ -678,10 +884,10 @@
           if (!row) continue;
           let name = '';
           if (fullNameCol !== -1) {
-            name = normalizeText(row[fullNameCol]);
+            name = normalizeForExcel(row[fullNameCol]);
           } else if (firstNameCol !== -1 && lastNameCol !== -1) {
-            const fn = normalizeText(row[firstNameCol]);
-            const ln = normalizeText(row[lastNameCol]);
+            const fn = normalizeForExcel(row[firstNameCol]);
+            const ln = normalizeForExcel(row[lastNameCol]);
             name = `${fn} ${ln}`.trim();
           }
           if (name && !isNonStudentText(name)) {
@@ -701,7 +907,7 @@
       for (let c = 0; c < maxCols; c++) {
         const colNames = [];
         for (let r = 0; r < rows.length; r++) {
-          const val = normalizeText(rows[r]?.[c]);
+          const val = normalizeForExcel(rows[r]?.[c]);
           if (val && val.includes(' ') && !isNonStudentText(val)) {
             colNames.push(val);
           }
@@ -717,7 +923,7 @@
     function extractNamesFromSpecificColumn(rows, colIdx) {
       const names = [];
       for (let r = 0; r < rows.length; r++) {
-        const val = normalizeText(rows[r]?.[colIdx]);
+        const val = normalizeForExcel(rows[r]?.[colIdx]);
         if (val && !isNonStudentText(val)) {
           names.push(val);
         }
@@ -741,11 +947,10 @@
       let optionsHtml = `<option value="auto">✨ تشخیص خودکار هوشمند</option>`;
 
       for (let c = 0; c < maxCols; c++) {
-        // پیدا کردن یک نمونه متن غیرعددی در این ستون برای راهنمایی کاربر
         let sample = '';
         let count = 0;
         for (let r = 0; r < rows.length; r++) {
-          const val = normalizeText(rows[r]?.[c]);
+          const val = normalizeForExcel(rows[r]?.[c]);
           if (val && !isNonStudentText(val)) {
             if (!sample) sample = val;
             count++;
@@ -762,12 +967,12 @@
 
     function renderExcelPreviewCandidates(names) {
       const cls = getCurrentClass();
-      const existingNames = new Set((cls?.students || []).map((s) => normalizeText(s.name)));
+      const existingNames = new Set((cls?.students || []).map((s) => normalizeForExcel(s.name)));
       const uniqueNewNames = [];
       const seenInFile = new Set();
 
       names.forEach((raw) => {
-        const clean = normalizeText(raw);
+        const clean = normalizeForExcel(raw);
         if (clean && !seenInFile.has(clean)) {
           seenInFile.add(clean);
           uniqueNewNames.push({
@@ -838,7 +1043,7 @@
         return;
       }
 
-      const existingNames = new Set(cls.students.map((s) => normalizeText(s.name)));
+      const existingNames = new Set(cls.students.map((s) => normalizeForExcel(s.name)));
       let addedCount = 0;
 
       selected.forEach((item, idx) => {
@@ -1001,7 +1206,7 @@
     }
 
     // =========================================================================
-    // رندر بخش حضور و غیاب و یادداشت دانش‌آموز
+    // رندر بخش حضور و غیاب، جستجو، فیلتر و یادداشت
     // =========================================================================
     function getCurrentClass() {
       return classes.find((c) => c.id === currentClassId) || classes[0];
@@ -1065,8 +1270,27 @@
         return;
       }
 
-      container.innerHTML = cls.students
-        .map((st, idx) => {
+      const normQuery = normalizeText(searchQuery);
+      const filteredStudents = cls.students
+        .map((st, originalIdx) => ({ st, originalIdx }))
+        .filter(({ st }) => {
+          const status = currentStatuses[st.id] || 'present';
+          const matchesFilter = activeStatusFilter === 'all' || status === activeStatusFilter;
+          const matchesSearch = !normQuery || normalizeText(st.name).includes(normQuery);
+          return matchesFilter && matchesSearch;
+        });
+
+      if (filteredStudents.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-3xl bg-white/75 dark:bg-slate-900/75 border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center text-xs sm:text-sm text-slate-500">
+            دانش‌آموزی با این جستجو یا فیلتر پیدا نشد.
+          </div>`;
+        updateStatsBar();
+        return;
+      }
+
+      container.innerHTML = filteredStudents
+        .map(({ st, originalIdx }) => {
           const status = currentStatuses[st.id] || 'present';
           const note = currentNotes[st.id] || '';
           const btns = ['present', 'absent', 'late', 'excused']
@@ -1088,7 +1312,7 @@
               <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
                 <div class="flex items-center gap-2.5 min-w-0">
                   <span class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs font-extrabold flex items-center justify-center shrink-0">
-                    ${idx + 1}
+                    ${originalIdx + 1}
                   </span>
                   <div class="min-w-0">
                     <div class="text-sm font-bold text-slate-800 dark:text-slate-100 truncate">${st.name}</div>
@@ -1394,6 +1618,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      initPwaManifest();
       document.getElementById('persian-date-display').textContent = getTodayPersianDate();
 
       let savedTheme = 'light';
@@ -1407,6 +1632,20 @@
       renderClassSelectors();
       renderStudentList();
 
+      // دکمه نصب اپلیکیشن (PWA)
+      document.getElementById('btn-install-app').addEventListener('click', async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          const result = await deferredInstallPrompt.userChoice;
+          if (result.outcome === 'accepted') {
+            showToast('✅ در حال نصب اپلیکیشن روی گوشی...');
+          }
+          deferredInstallPrompt = null;
+        } else {
+          showToast('📲 از منوی مرورگر گزینه «Add to Home Screen» یا «نصب برنامه» را بزنید');
+        }
+      });
+
       document.getElementById('theme-toggle').addEventListener('click', () => {
         const isDark = document.documentElement.classList.contains('dark');
         applyTheme(isDark ? 'light' : 'dark');
@@ -1415,6 +1654,38 @@
       document.querySelectorAll('.nav-btn').forEach((btn) => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
+
+      // جستجوی سریع
+      const searchInput = document.getElementById('student-search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', !searchQuery);
+        renderStudentList();
+      });
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderStudentList();
+      });
+
+      // فیلتر لیست
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeStatusFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach((b) => {
+            const isActive = b.dataset.filter === activeStatusFilter;
+            b.className = isActive
+              ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition shrink-0'
+              : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition shrink-0';
+          });
+          renderStudentList();
+        });
+      });
+
+      // حضور و غیاب صوتی
+      document.getElementById('btn-voice-attendance').addEventListener('click', toggleVoiceAttendance);
 
       document.getElementById('class-select').addEventListener('change', (e) => {
         currentClassId = e.target.value;
@@ -1467,7 +1738,7 @@
 
       document.getElementById('btn-add-student').addEventListener('click', () => {
         const input = document.getElementById('new-student-input');
-        const name = normalizeText(input.value);
+        const name = normalizeForExcel(input.value);
         const cls = getCurrentClass();
         if (!name || !cls) return;
         const newSt = { id: 'st_' + Date.now(), name };
