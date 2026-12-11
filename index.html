@@ -198,7 +198,7 @@
           </div>
 
           <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) را انتخاب کنید تا اسامی استخراج و در پنجره پیش‌نمایش برای تأیید نمایش داده شوند.
+            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) یا خروجی کارنامه/لیست سیدا را انتخاب کنید تا اسامی استخراج و برای تأیید نمایش داده شوند.
           </p>
 
           <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -463,7 +463,7 @@
     }
 
     // =========================================================================
-    // استخراج ساده و دقیق نام دانش‌آموزان از اکسل
+    // استخراج دقیق نام دانش‌آموزان از تمام فرمت‌های اکسل و کارنامه سیدا
     // =========================================================================
     function normalizeText(str) {
       return String(str || '')
@@ -475,14 +475,12 @@
         .trim();
     }
 
-    // فقط عناوین قطعی غیرمرتبط (مثل اعداد، دونقطه، نام درس‌ها و تیتر کارنامه) را رد می‌کند
     function isNonStudentText(rawText) {
       const text = normalizeText(rawText);
       if (!text || text.length < 3 || text.length > 55) return true;
-      // اگر شامل عدد یا دونقطه باشد (مثل «نام :» یا «آذرماه 1405»)
       if (/[0-9۰-۹:]/.test(text)) return true;
 
-      const exactOrPartialBlocked = [
+      const blocked = [
         'کارنامه', 'دبیرستان', 'هنرستان', 'مدرسه', 'آموزشگاه', 'سال تحصیلی',
         'پایه و رشته', 'پایه', 'رشته', 'کلاس', 'پیام', 'ردیف', 'کد ملی',
         'شماره دانش', 'نام پدر', 'نمره', 'معدل', 'رتبه', 'تعداد', 'جمع',
@@ -499,14 +497,66 @@
         'فرهنگ و هنر', 'آمادگی دفاعی', 'اقتصاد', 'فلسفه', 'منطق', 'روانشناسی'
       ];
 
-      if (exactOrPartialBlocked.some((w) => text === w || text.includes(w))) return true;
-      return false;
+      return blocked.some((w) => text === w || text.includes(w));
+    }
+
+    // استخراج زوج‌های «نام : ...» و «نام خانوادگی : ...» در کارنامه‌های انفرادی سیدا
+    function extractSidaKeyValuePairs(rows) {
+      const pairs = [];
+      let pendingFirstName = '';
+      let pendingLastName = '';
+
+      for (let r = 0; r < rows.length; r++) {
+        const row = rows[r] || [];
+        for (let c = 0; c < row.length; c++) {
+          const cellRaw = normalizeText(row[c]);
+          const label = cellRaw.replace(/[:：]/g, '').trim();
+
+          // حالت ۱: برچسب و مقدار در دو سلول مجاور باشند (مثلاً سلول C نوشته «نام :» و سلول D یا E نوشته «محسن»)
+          if (label === 'نام' || label === 'نام دانش آموز' || label === 'نام دانش‌آموز') {
+            for (let offset = 1; offset <= 4; offset++) {
+              const val = normalizeText(row[c + offset]);
+              if (val && !val.includes(':') && !isNonStudentText(val + ' تست')) {
+                pendingFirstName = val;
+                break;
+              }
+            }
+          } else if (label === 'نام خانوادگی' || label === 'نام‌خانوادگی' || label === 'فامیل') {
+            for (let offset = 1; offset <= 4; offset++) {
+              const val = normalizeText(row[c + offset]);
+              if (val && !val.includes(':') && !isNonStudentText(val + ' تست')) {
+                pendingLastName = val;
+                break;
+              }
+            }
+          }
+
+          // حالت ۲: برچسب و مقدار داخل یک سلول باشند (مثلاً «نام : محسن»)
+          if (cellRaw.startsWith('نام :') || cellRaw.startsWith('نام:')) {
+            const val = normalizeText(cellRaw.replace(/^نام\s*[:：]/, ''));
+            if (val && !isNonStudentText(val + ' تست')) pendingFirstName = val;
+          } else if (cellRaw.startsWith('نام خانوادگی :') || cellRaw.startsWith('نام خانوادگی:')) {
+            const val = normalizeText(cellRaw.replace(/^نام خانوادگی\s*[:：]/, ''));
+            if (val && !isNonStudentText(val + ' تست')) pendingLastName = val;
+          }
+
+          if (pendingFirstName && pendingLastName) {
+            const full = `${pendingFirstName} ${pendingLastName}`.trim();
+            if (!isNonStudentText(full)) {
+              pairs.push(full);
+            }
+            pendingFirstName = '';
+            pendingLastName = '';
+          }
+        }
+      }
+      return pairs;
     }
 
     function extractNamesFromRows(rows) {
       if (!rows || rows.length === 0) return [];
 
-      // ۱. اول دنبال سرستون‌های «نام و نام خانوادگی» یا «نام» و «نام خانوادگی» در کل شیت می‌گردیم
+      // گام ۱: بررسی سرستون جدول («نام و نام خانوادگی» یا «نام» + «نام خانوادگی»)
       let headerRowIndex = -1;
       let fullNameCol = -1;
       let firstNameCol = -1;
@@ -521,7 +571,7 @@
       const lastHeaders = ['نام خانوادگی', 'نام‌خانوادگی', 'فامیل', 'فامیلی', 'lastname'];
 
       for (let r = 0; r < rows.length; r++) {
-        const row = (rows[r] || []).map((cell) => normalizeText(cell).replace(/:/g, '').trim().toLowerCase());
+        const row = (rows[r] || []).map((cell) => normalizeText(cell).replace(/[:：]/g, '').trim().toLowerCase());
         const fIdx = row.findIndex((c) => fullHeaders.includes(c) || c.startsWith('نام و نام خانوادگی'));
         if (fIdx !== -1) {
           headerRowIndex = r;
@@ -530,7 +580,7 @@
         }
         const fnIdx = row.findIndex((c) => firstHeaders.includes(c));
         const lnIdx = row.findIndex((c) => lastHeaders.includes(c));
-        if (fnIdx !== -1 && lnIdx !== -1) {
+        if (fnIdx !== -1 && lnIdx !== -1 && fnIdx !== lnIdx) {
           headerRowIndex = r;
           firstNameCol = fnIdx;
           lastNameCol = lnIdx;
@@ -538,9 +588,8 @@
         }
       }
 
-      const results = [];
-
       if (headerRowIndex !== -1) {
+        const results = [];
         for (let r = headerRowIndex + 1; r < rows.length; r++) {
           const row = rows[r];
           if (!row) continue;
@@ -559,7 +608,11 @@
         if (results.length > 0) return results;
       }
 
-      // ۲. اگر سرستون نبود (مثل کارنامه ماهانه سیدا): ستونی که بیشترین سلول متنیِ معتبر (حداقل ۲ کلمه‌ای) را دارد انتخاب می‌کنیم
+      // گام ۲: استخراج از فرمت کارنامه‌های سیدا («نام : ...» و «نام خانوادگی : ...»)
+      const kvPairs = extractSidaKeyValuePairs(rows);
+      if (kvPairs.length > 0) return kvPairs;
+
+      // گام ۳: اگر جدول بدون سرستون بود، پرتراکم‌ترین ستون متنی را برمی‌داریم
       let maxCols = 0;
       rows.forEach((r) => { if (r && r.length > maxCols) maxCols = r.length; });
 
@@ -718,11 +771,17 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-          const names = extractNamesFromRows(rows);
-          openExcelPreviewModal(cls, names);
+          let allNames = [];
+
+          // بررسی همه شیت‌های فایل اکسل
+          workbook.SheetNames.forEach((sheetName) => {
+            const worksheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+            const names = extractNamesFromRows(rows);
+            allNames = allNames.concat(names);
+          });
+
+          openExcelPreviewModal(cls, allNames);
         } catch (err) {
           console.error(err);
           showToast('⚠️ خطا در خواندن فایل اکسل');
