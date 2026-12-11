@@ -171,9 +171,14 @@
       <div class="rounded-3xl bg-white/85 dark:bg-slate-900/80 backdrop-blur-md border border-slate-200/70 dark:border-slate-800 p-4 shadow-sm space-y-4">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm font-extrabold text-slate-800 dark:text-white">مدیریت دانش‌آموزان</h2>
-          <button id="btn-delete-class" type="button" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline px-2 py-1 rounded-xl">
-            حذف این کلاس
-          </button>
+          <div class="flex items-center gap-3">
+            <button id="btn-clear-students" type="button" class="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline px-2 py-1 rounded-xl">
+              پاک کردن لیست
+            </button>
+            <button id="btn-delete-class" type="button" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline px-2 py-1 rounded-xl">
+              حذف این کلاس
+            </button>
+          </div>
         </div>
 
         <select id="manage-class-select" class="w-full rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-3 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
@@ -193,7 +198,7 @@
           </div>
 
           <p class="text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) شامل ستون <b>«نام و نام خانوادگی»</b> یا دو ستون مجزای <b>«نام»</b> و <b>«نام خانوادگی»</b> را انتخاب کنید.
+            فایل اکسل (<span dir="ltr">.xlsx, .xls, .csv</span>) شامل ستون <b>«نام و نام خانوادگی»</b> یا دو ستون مجزای <b>«نام»</b> و <b>«نام خانوادگی»</b> (یا خروجی سیدا) را انتخاب کنید.
           </p>
 
           <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
@@ -339,6 +344,7 @@
     let currentStatuses = {};
     let activeModalRecord = null;
     let deleteClassConfirmStep = false;
+    let clearStudentsConfirmStep = false;
 
     // =========================================================================
     // توابع کمکی تاریخ شمسی، حافظه، Toast و کلیپ‌بورد
@@ -428,15 +434,33 @@
     }
 
     // =========================================================================
-    // پردازش و خواندن فایل اکسل و CSV دانش‌آموزان
+    // پردازش هوشمند فایل اکسل و کارنامه سیدا
     // =========================================================================
     function normalizeText(str) {
       return String(str || '')
         .replace(/\uFEFF/g, '')
         .replace(/ي/g, 'ی')
         .replace(/ك/g, 'ک')
+        .replace(/[\r\n\t]+/g, ' ')
         .replace(/\s+/g, ' ')
         .trim();
+    }
+
+    // فیلتر کردن تیترهای اداری کارنامه و جدول تا اشتباهی به‌عنوان نام دانش‌آموز وارد نشوند
+    function isInvalidStudentName(text) {
+      if (!text || text.length < 3 || text.length > 55) return true;
+      // اگر عدد یا تاریخ باشد
+      if (!isNaN(Number(text.replace(/[-/.,\s]/g, '')))) return true;
+
+      const bannedKeywords = [
+        'کارنامه', 'دبیرستان', 'هنرستان', 'مدرسه', 'آموزشگاه', 'سال تحصیلی',
+        'پایه و رشته', 'پایه', 'رشته', 'کلاس', 'پیام', 'ردیف', 'کد ملی',
+        'شماره دانش', 'نام پدر', 'نمره', 'معدل', 'رتبه', 'تعداد', 'جمع',
+        'میانگین', 'واحد', 'درس', 'انضباط', 'امضاء', 'مدیر', 'معاون', 'توضیحات',
+        'گزارش', 'لیست دانش', 'فهرست'
+      ];
+
+      return bannedKeywords.some((kw) => text.includes(kw));
     }
 
     function extractNamesFromRows(rows) {
@@ -447,13 +471,18 @@
       let firstNameCol = -1;
       let lastNameCol = -1;
 
-      const fullHeaders = ['نام و نام خانوادگی', 'نام و نام‌خانوادگی', 'نام دانش آموز', 'نام دانش‌آموز', 'نام کامل', 'نام_و_نام_خانوادگی', 'name', 'fullname'];
-      const firstHeaders = ['نام', 'firstname', 'first name'];
+      const fullHeaders = [
+        'نام و نام خانوادگی', 'نام و نام‌خانوادگی', 'نام ونام خانوادگی',
+        'نام دانش آموز', 'نام دانش‌آموز', 'نام کامل', 'نام_و_نام_خانوادگی',
+        'نام و فامیل', 'نام و نام خانوادگی دانش آموز', 'name', 'fullname'
+      ];
+      const firstHeaders = ['نام', 'نام دانش آموز', 'firstname', 'first name'];
       const lastHeaders = ['نام خانوادگی', 'نام‌خانوادگی', 'فامیل', 'فامیلی', 'lastname', 'last name'];
 
-      for (let r = 0; r < Math.min(rows.length, 5); r++) {
+      // جستجو در ۴۰ سطر اول (مناسب فایل‌های کارنامه سیدا که بالای جدول تیتر دارند)
+      for (let r = 0; r < Math.min(rows.length, 40); r++) {
         const row = rows[r].map((cell) => normalizeText(cell).toLowerCase());
-        const fIdx = row.findIndex((c) => fullHeaders.includes(c));
+        const fIdx = row.findIndex((c) => fullHeaders.includes(c) || c.startsWith('نام و نام خانوادگی'));
         if (fIdx !== -1) {
           headerRowIndex = r;
           fullNameCol = fIdx;
@@ -483,17 +512,18 @@
             const ln = normalizeText(row[lastNameCol]);
             name = `${fn} ${ln}`.trim();
           }
-          if (name && name.length >= 2) {
+          if (name && !isInvalidStudentName(name)) {
             extractedNames.push(name);
           }
         }
       } else {
+        // حالت بدون سرستون: فقط مقادیری که شبیه اسم واقعی انسان هستند و جزو تیترهای مدرسه نیستند
         for (let r = 0; r < rows.length; r++) {
           const row = rows[r];
           if (!row) continue;
           for (let c = 0; c < row.length; c++) {
             const val = normalizeText(row[c]);
-            if (val && isNaN(Number(val.replace(/[-/]/g, ''))) && val.length >= 3) {
+            if (val && !isInvalidStudentName(val) && val.includes(' ')) {
               extractedNames.push(val);
               break;
             }
@@ -514,7 +544,7 @@
 
     function addExtractedNamesToClass(cls, names) {
       if (!names || names.length === 0) {
-        showToast('⚠️ نامی در فایل پیدا نشد!');
+        showToast('⚠️ نام دانش‌آموزی در این فایل پیدا نشد! از فایل لیست دانش‌آموزان سیدا استفاده کنید');
         return;
       }
 
@@ -553,7 +583,6 @@
 
       const isCsv = file.name.toLowerCase().endsWith('.csv');
 
-      // فایل CSV کاملاً آفلاین و بدون نیاز به کتابخانه خارجی خوانده می‌شود
       if (isCsv) {
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -569,7 +598,6 @@
         return;
       }
 
-      // برای فایل‌های xlsx و xls از کتابخانه XLSX استفاده می‌کنیم
       if (typeof XLSX === 'undefined') {
         showToast('⚠️ فایل را در اکسل با فرمت CSV ذخیره کنید یا صفحه را Refresh نمایید');
         return;
@@ -580,11 +608,17 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const firstSheetName = workbook.SheetNames[0];
-          const worksheet = workbook.Sheets[firstSheetName];
-          const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
-          const names = extractNamesFromRows(rows);
-          addExtractedNamesToClass(cls, names);
+          let allExtractedNames = [];
+
+          // بررسی تمام شیت‌های فایل اکسل (در کارنامه یا خروجی سیدا گاهی دانش‌آموزان در شیت‌های بعدی هستند)
+          workbook.SheetNames.forEach((sheetName) => {
+            const worksheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+            const names = extractNamesFromRows(rows);
+            allExtractedNames = allExtractedNames.concat(names);
+          });
+
+          addExtractedNamesToClass(cls, allExtractedNames);
         } catch (err) {
           console.error(err);
           showToast('⚠️ خطا در خواندن فایل اکسل');
@@ -594,7 +628,6 @@
     }
 
     function downloadSampleExcel() {
-      // اگر کتابخانه XLSX بارگذاری شده بود فایل xlsx می‌سازد، در غیر این صورت فایل CSV سازگار با اکسل را آفلاین دانلود می‌کند
       if (typeof XLSX !== 'undefined') {
         const sampleData = [
           ['ردیف', 'نام و نام خانوادگی'],
@@ -829,7 +862,9 @@
       const container = document.getElementById('manage-student-list');
       const cls = getCurrentClass();
       deleteClassConfirmStep = false;
+      clearStudentsConfirmStep = false;
       document.getElementById('btn-delete-class').textContent = 'حذف این کلاس';
+      document.getElementById('btn-clear-students').textContent = 'پاک کردن لیست';
 
       if (!cls || cls.students.length === 0) {
         container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">دانش‌آموزی در این کلاس نیست.</p>`;
@@ -1079,6 +1114,25 @@
       });
 
       document.getElementById('btn-download-sample-excel').addEventListener('click', downloadSampleExcel);
+
+      // پاک کردن یکجای دانش‌آموزان کلاس فعلی
+      document.getElementById('btn-clear-students').addEventListener('click', () => {
+        const cls = getCurrentClass();
+        if (!cls || cls.students.length === 0) return;
+        const btn = document.getElementById('btn-clear-students');
+        if (!clearStudentsConfirmStep) {
+          clearStudentsConfirmStep = true;
+          btn.textContent = 'تأیید پاک کردن؟';
+          return;
+        }
+        cls.students = [];
+        currentStatuses = {};
+        saveClassesToStorage();
+        renderClassSelectors();
+        renderStudentList();
+        renderManageStudents();
+        showToast('🗑 لیست دانش‌آموزان کلاس پاک شد');
+      });
 
       // حذف کلاس
       document.getElementById('btn-delete-class').addEventListener('click', () => {
